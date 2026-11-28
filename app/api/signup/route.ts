@@ -13,7 +13,7 @@ async function addUser(req: Request, resp: ChefResponse) {
   const user = await req.json();
 
   // Check if email is already in use (excluding deleted accounts)
-  var query =
+  let query =
     await sql`SELECT 1 FROM users WHERE email = ${user.email} AND NOT is_deleted;`;
   if (!!query.length) throw new ApiError(ErrorMessages.Auth.EMAIL_IN_USE, {status: 409});
 

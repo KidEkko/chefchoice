@@ -4,9 +4,9 @@ import { CookieString } from "@util/constants";
 import { Paths } from "@/serverConfig";
 
 // Routes that require authentication
-const protectedRoutes = [Paths.PROFILE];
+const protectedRoutes = [Paths.PROFILE, Paths.PANTRY];
 
-export default async function middleware(req: NextRequest) {
+export default async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
 
   // Check if the current path requires authentication

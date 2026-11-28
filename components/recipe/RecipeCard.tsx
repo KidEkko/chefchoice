@@ -47,14 +47,15 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
         <Link href={href} className="group block">
             <Card className="h-full transition-shadow hover:shadow-lg overflow-hidden">
                 {/* Recipe Image */}
-                <div className="relative aspect-video w-full overflow-hidden bg-muted">
+                {/* TheMealDB images are square; 4:3 keeps most of the dish visible without making cards too tall */}
+                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
                     {recipe.imageUrl ? (
                         <Image
                             src={recipe.imageUrl}
                             alt={recipe.name}
                             fill
                             className="object-cover transition-transform group-hover:scale-105"
-                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                            sizes="(max-width: 640px) 100vw, 50vw"
                         />
                     ) : (
                         <div className="flex h-full items-center justify-center bg-muted">

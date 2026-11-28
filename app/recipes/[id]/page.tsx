@@ -7,13 +7,12 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 
-export default async function RecipePage({
-    params,
-    searchParams
-}: {
+interface RecipePageParams {
     params: Promise<{id: string}>;
-    searchParams: Promise<{ ingredientIds?: string }>;
-}) {
+    searchParams: Promise<{ ingredientIds?: string }>
+}
+
+export default async function RecipePage({ params, searchParams }: RecipePageParams) {
     const { id } = await params;
     const { ingredientIds } = await searchParams;
 
@@ -22,8 +21,10 @@ export default async function RecipePage({
         ? ingredientIds.split(',').map(Number).filter(n => !isNaN(n))
         : [];
 
+    // Only the data fetch goes in try/catch. Building JSX inside it is misleading, because
+    // render errors happen later and the catch can't see them (error.tsx handles those).
+    let recipeRow: RecipeRow | undefined;
     try {
-        // Fetch full recipe details
         const recipes = (await sql`
             SELECT r.recipe_id, r.name, u.username, r.instructions,
                    r.source_url, r.image_url, r.servings, r.prep_minutes, r.cook_minutes,
@@ -33,25 +34,22 @@ export default async function RecipePage({
             INNER JOIN users u ON u.user_id = r.user_id
             WHERE r.recipe_id = ${parseInt(id)}
         `) as RecipeRow[];
-
-        if (!recipes.length) {
-            notFound();
-        }
-
-        const recipeRow = recipes[0];
-
-        // If recipe is deleted, show deleted message
-        if (recipeRow.is_deleted) {
-            return <RecipeDeleted />;
-        }
-
-        const recipe = RowToRecipe(recipeRow);
-
-        return <RecipeDisplay recipe={recipe} userIngredientIds={userIngredientIds} />;
+        recipeRow = recipes[0];
     } catch (error) {
         console.error("Error fetching recipe:", error);
         return <RecipeError />;
     }
+
+    // notFound() works by throwing, so it must also stay outside the try/catch
+    if (!recipeRow) {
+        notFound();
+    }
+
+    if (recipeRow.is_deleted) {
+        return <RecipeDeleted />;
+    }
+
+    return <RecipeDisplay recipe={RowToRecipe(recipeRow)} userIngredientIds={userIngredientIds} />;
 }
 
 function RecipeError() {

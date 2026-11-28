@@ -1,0 +1,221 @@
+"use client"
+
+import { useMemo, useState } from "react";
+import { Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { usePantry } from "@/components/providers";
+import { NormalString } from "@/utils/constants";
+import { UpdatePantry } from "@/utils/api/endpoints";
+import { Ingredient, Pantry } from "@/utils/types";
+
+type Status = "idle" | "saving" | "saved" | "error";
+
+/** Max search suggestions shown at once, to keep the dropdown short */
+const MAX_SUGGESTIONS = 8;
+
+/**
+ * Editable pantry list. Edits are kept in a local draft and only sent to the server
+ * (POST /api/updatePantry, which replaces the whole pantry) when the user clicks Save.
+ *
+ * @param ingredients every known ingredient, used for the "add ingredient" search
+ */
+export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
+    const { pantry, update } = usePantry();
+
+    const [draft, setDraft] = useState<Ingredient[]>(() => pantry?.ingredients ?? []);
+    const [dirty, setDirty] = useState(false);
+    const [query, setQuery] = useState("");
+    const [status, setStatus] = useState<Status>("idle");
+    const [error, setError] = useState("");
+
+    // The pantry loads asynchronously in PantryProvider. When it arrives (or changes after a save),
+    // reset the draft to match, unless the user has unsaved edits. This is React's recommended
+    // "adjust state when a prop changes" pattern, which avoids an extra effect + render.
+    const [syncedPantry, setSyncedPantry] = useState<Pantry | undefined>(pantry);
+    if (pantry !== syncedPantry) {
+        setSyncedPantry(pantry);
+        if (!dirty) setDraft(pantry?.ingredients ?? []);
+    }
+
+    const draftIds = useMemo(() => new Set(draft.map((i) => i.ingredientId)), [draft]);
+
+    // Ingredients matching the search that aren't already in the pantry
+    const suggestions = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return [];
+        return ingredients
+            .filter((ing) => !draftIds.has(ing.ingredientId) && ing.name.toLowerCase().includes(q))
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .slice(0, MAX_SUGGESTIONS);
+    }, [ingredients, draftIds, query]);
+
+    function edit(next: Ingredient[]) {
+        setDraft(next);
+        setDirty(true);
+        setStatus("idle");
+    }
+
+    function add(ing: Ingredient) {
+        edit([...draft, { ingredientId: ing.ingredientId, name: ing.name, cost: ing.cost }]);
+        setQuery("");
+    }
+
+    function remove(id: number) {
+        edit(draft.filter((i) => i.ingredientId !== id));
+    }
+
+    function change(id: number, patch: Partial<Ingredient>) {
+        edit(draft.map((i) => (i.ingredientId === id ? { ...i, ...patch } : i)));
+    }
+
+    function reset() {
+        setDraft(pantry?.ingredients ?? []);
+        setDirty(false);
+        setStatus("idle");
+    }
+
+    async function save() {
+        // The API replaces the whole pantry, so an empty draft deletes everything. Confirm first.
+        if (draft.length === 0 && (pantry?.ingredients.length ?? 0) > 0 &&
+            !window.confirm("This will remove every ingredient from your pantry. Continue?")) {
+            return;
+        }
+
+        setStatus("saving");
+        const result = await UpdatePantry({ ingredients: draft });
+        if (!result.ok) {
+            setError(result.error.message);
+            setStatus("error");
+            return;
+        }
+        setDirty(false);
+        update(result.data); // PantryProvider → syncs the draft via the block above
+        setStatus("saved");
+    }
+
+    const saving = status === "saving";
+    const sorted = [...draft].sort((a, b) => a.name.localeCompare(b.name));
+
+    return (
+        <div className="flex flex-col gap-4">
+            {/* Add ingredient search */}
+            <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder="Search ingredients to add..."
+                    aria-label="Search ingredients to add"
+                    className="pl-9"
+                />
+                {suggestions.length > 0 && (
+                    <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border bg-popover shadow-md">
+                        {suggestions.map((ing) => (
+                            <li key={ing.ingredientId}>
+                                <button
+                                    type="button"
+                                    onClick={() => add(ing)}
+                                    className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
+                                >
+                                    <Plus className="size-4" aria-hidden /> {NormalString(ing.name)}
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {query.trim() && suggestions.length === 0 && (
+                    <p className="mt-1 text-sm text-muted-foreground">No matching ingredients to add.</p>
+                )}
+            </div>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-lg">On hand</CardTitle>
+                    <CardDescription>
+                        {draft.length} {draft.length === 1 ? "ingredient" : "ingredients"}
+                        {dirty && " · unsaved changes"}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {sorted.length === 0 ? (
+                        <p className="py-6 text-center text-sm text-muted-foreground">
+                            Your pantry is empty. Search above to add ingredients.
+                        </p>
+                    ) : (
+                        <ul className="divide-y">
+                            {sorted.map((ing) => (
+                                <PantryRow
+                                    key={ing.ingredientId}
+                                    ingredient={ing}
+                                    onChange={(patch) => change(ing.ingredientId, patch)}
+                                    onRemove={() => remove(ing.ingredientId)}
+                                />
+                            ))}
+                        </ul>
+                    )}
+                </CardContent>
+            </Card>
+
+            <div className="flex flex-wrap items-center gap-3">
+                <Button onClick={save} disabled={!dirty || saving}>
+                    {saving && <Loader2 className="animate-spin" aria-hidden />}
+                    {saving ? "Saving..." : "Save pantry"}
+                </Button>
+                <Button variant="outline" onClick={reset} disabled={!dirty || saving}>
+                    Discard changes
+                </Button>
+                <span aria-live="polite" className="text-sm">
+                    {status === "saved" && <span className="text-muted-foreground">Pantry saved.</span>}
+                    {status === "error" && <span role="alert" className="text-destructive">{error}</span>}
+                </span>
+            </div>
+        </div>
+    );
+}
+
+interface PantryRowProps {
+    ingredient: Ingredient;
+    onChange: (patch: Partial<Ingredient>) => void;
+    onRemove: () => void;
+}
+
+/** One pantry line: name plus optional amount / unit / note inputs */
+function PantryRow({ ingredient, onChange, onRemove }: PantryRowProps) {
+    const name = NormalString(ingredient.name);
+    return (
+        <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
+            <span className="font-medium sm:w-40 sm:shrink-0">{name}</span>
+            <div className="flex flex-1 gap-2">
+                <Input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={ingredient.amount || ""}
+                    onChange={(e) => onChange({ amount: e.target.value === "" ? undefined : Number(e.target.value) })}
+                    placeholder="Amt"
+                    aria-label={`${name} amount`}
+                    className="w-20"
+                />
+                <Input
+                    value={ingredient.unit ?? ""}
+                    onChange={(e) => onChange({ unit: e.target.value })}
+                    placeholder="Unit"
+                    aria-label={`${name} unit`}
+                    className="w-24"
+                />
+                <Input
+                    value={ingredient.note ?? ""}
+                    onChange={(e) => onChange({ note: e.target.value })}
+                    placeholder="Note"
+                    aria-label={`${name} note`}
+                    className="flex-1"
+                />
+                <Button variant="ghost" size="icon" onClick={onRemove} aria-label={`Remove ${name}`}>
+                    <Trash2 />
+                </Button>
+            </div>
+        </li>
+    );
+}

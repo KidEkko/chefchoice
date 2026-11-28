@@ -3,6 +3,7 @@ import { verifySession } from "@/lib/session";
 import { ApiError, Ingredient, Pantry } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
 import { sql } from "@/utils/sql";
+import { WithCanonicalIngredients } from "@/utils/queries/ingredient";
 
 const PROCESS = "Update Pantry";
 export async function POST(req: Request) {
@@ -26,8 +27,7 @@ async function updatePantry(req: Request, resp: ChefResponse) {
     await sql`DELETE FROM Pantry_to_ingredients WHERE pantry_id = ${pantryId}`;
 
     // If no ingredients provided, return empty pantry
-    // TODO: Add frontend confirmation alert when user is about to delete all pantry ingredients
-    //       This should warn them that they're clearing their entire pantry before submission
+    // (The pantry page asks the user to confirm before sending an empty pantry)
     if (!pantry.ingredients || !pantry.ingredients.length) {
         resp.setData({
             pantryId,
@@ -36,22 +36,8 @@ async function updatePantry(req: Request, resp: ChefResponse) {
         return;
     }
 
-    // Normalize ingredient names
-    const ingredients = pantry.ingredients.map((ing: Ingredient) => ing.name.trim().toLowerCase())
-
-    // Insert or get existing ingredient IDs
-    const rows = await sql`INSERT INTO Ingredients (name)
-        SELECT unnest(${ingredients}::text[])
-        ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING ingredient_id, name`
-
-    // Map ingredient names to their IDs
-    const idByName = new Map<string, number>(rows.map((r) => [r.name, r.ingredient_id]));
-
-    // Assign IDs to ingredients
-    const ingredientsWithIds = pantry.ingredients.map(ing => ({
-        ...ing,
-        ingredientId: idByName.get(ing.name.trim().toLowerCase())
-    }));
+    // Resolve names to canonical ingredient ids (exact name → alias → insert new), merging duplicates
+    const ingredientsWithIds = await WithCanonicalIngredients(pantry.ingredients);
 
     // TODO: Revisit this JSON transformation approach - consider using a more type-safe method
     // Prepare ingredients for database insertion

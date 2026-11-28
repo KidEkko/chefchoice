@@ -3,6 +3,7 @@ import { verifySession } from "@/lib/session";
 import { ApiError, Ingredient, Recipe } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
 import { sql } from "@/utils/sql";
+import { WithCanonicalIngredients } from "@/utils/queries/ingredient";
 
 const PROCESS = "Add Recipe";
 export async function POST(req: Request) {
@@ -12,8 +13,8 @@ export async function POST(req: Request) {
 async function addRecipe(req: Request, resp: ChefResponse) {
 
       const session = await verifySession();
-      if (!session) // TODO: Error message string for invalid session
-          throw new ApiError(ErrorMessages.INVALID_SESSION_ERROR, {status: 400})
+      if (!session)
+          throw new ApiError(ErrorMessages.Auth.INVALID_SESSION, {status: 401})
 
 
     const recipe = await req.json() as Recipe;
@@ -28,34 +29,22 @@ async function addRecipe(req: Request, resp: ChefResponse) {
      */
     const recipeId = row[0].recipe_id
 
-    // Map all ingredients to a single comma-separated string for big insertion
-    const ingredients = recipe.ingredients.map((ing: Ingredient) => ing.name.trim().toLowerCase())
+    // Resolve names to canonical ingredient ids (exact name → alias → insert new), merging duplicates
+    const ingredients = await WithCanonicalIngredients(recipe.ingredients ?? []);
 
-    // On Conflict prevents issues where a known ingredient is inserted, but still allows the id and name to be returned
-    const rows = await sql`INSERT INTO Ingredients (name) 
-        SELECT unnest(${ingredients}::text[]) 
-        ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING ingredient_id, name`
+    // Shape rows for jsonb_to_recordset. amount is a text column (free-form like "1/2"), so it's passed as text.
+    // https://www.postgresql.org/docs/current/functions-json.html
+    const ingredientsForDb = ingredients.map((ing) => ({
+        id: ing.ingredientId,
+        amount: ing.amount != null ? String(ing.amount) : '',
+        unit: ing.unit || null,
+        note: ing.note || null,
+    }));
 
-
-    // Map name to ingredient_id, then iterate through all ingredients and assign them their id  
-    const idByName = new Map<string, number>(rows.map((r) => [r.name, r.ingredient_id]));
-
-
-    // Assign Ids through map function
-    recipe.ingredients.map(ing => { 
-        return {
-            ...ing, 
-            id: idByName.get(ing.name) 
-        }
-    })
-
-    // transform our Ingredients recipe into a string record that Postgres can read.
-    // https://www.postgresql.org/docs/9.5/functions-json.html
-    await sql`INSERT INTO Recipe_to_ingredients (recipe_id, ingredient_id, amount, unit, note) 
+    await sql`INSERT INTO Recipe_to_ingredients (recipe_id, ingredient_id, amount, unit, note)
         SELECT ${recipeId}, x.id, x.amount, x.unit, x.note
-        FROM jsonb_to_recordset(${JSON.stringify(recipe.ingredients)}::jsonb)
-        AS x(id integer, amount numeric, unit text, note text)`
-
+        FROM jsonb_to_recordset(${JSON.stringify(ingredientsForDb)}::jsonb)
+        AS x(id integer, amount text, unit text, note text)`
 
     return;
 }

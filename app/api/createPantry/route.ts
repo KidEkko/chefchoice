@@ -3,6 +3,7 @@ import { verifySession } from "@/lib/session";
 import { ApiError, Ingredient, Pantry, Recipe } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
 import { sql } from "@/utils/sql";
+import { WithCanonicalIngredients } from "@/utils/queries/ingredient";
 
 const PROCESS = "Create Pantry";
 export async function POST(req: Request) {
@@ -25,22 +26,8 @@ async function createPantry(req: Request, resp: ChefResponse) {
 
     const pantryId = row[0].pantry_id
 
-    // Normalize ingredient names
-    const ingredients = pantry.ingredients.map((ing: Ingredient) => ing.name.trim().toLowerCase())
-
-    // Insert or get existing ingredient IDs
-    const rows = await sql`INSERT INTO Ingredients (name)
-        SELECT unnest(${ingredients}::text[])
-        ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name RETURNING ingredient_id, name`
-
-    // Map ingredient names to their IDs
-    const idByName = new Map<string, number>(rows.map((r) => [r.name, r.ingredient_id]));
-
-    // Assign IDs to ingredients
-    const ingredientsWithIds = pantry.ingredients.map(ing => ({
-        ...ing,
-        ingredientId: idByName.get(ing.name.trim().toLowerCase())
-    }));
+    // Resolve names to canonical ingredient ids (exact name → alias → insert new), merging duplicates
+    const ingredientsWithIds = await WithCanonicalIngredients(pantry.ingredients);
 
     // TODO: Revisit this JSON transformation approach - consider using a more type-safe method
     // Prepare ingredients for database insertion

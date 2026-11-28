@@ -12,10 +12,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { Apple, Heart, HomeIcon, LucideIcon, NotebookPen } from "lucide-react" 
+import { Apple, HomeIcon, LucideIcon, NotebookPen } from "lucide-react"
+import Link from "next/link"
 import { NavUser } from "./NavUser" 
 import { usePathname } from "next/navigation"
-import { useCallback, useEffect, useState } from "react"
 
 interface SideBarItem {
     title: string, 
@@ -26,7 +26,6 @@ interface SideBarTab {
     title: string,
     path: string,
     icon: LucideIcon,
-    isActive?: boolean
 }
 
 const data: SideBarItem[] = [
@@ -35,17 +34,17 @@ const data: SideBarItem[] = [
         tabs: [
             {
               title: "Home",
-              path: "",
+              path: "/",
               icon: HomeIcon,
             },
             {
               title: "Your Pantry",
-              path: "pantry",
+              path: "/pantry",
               icon: Apple,
             },
             {
               title: "Recipes",
-              path: "recipes",
+              path: "/recipes",
               icon: NotebookPen,
             },
         ],
@@ -62,31 +61,15 @@ const data: SideBarItem[] = [
     // }
 ];
 
+/** Home is only active on "/" exactly; other tabs are active for their path and anything below it */
+function isTabActive(tabPath: string, currentPath: string): boolean {
+  if (tabPath === "/") return currentPath === "/";
+  return currentPath === tabPath || currentPath.startsWith(`${tabPath}/`);
+}
+
 export function AppSidebar() {
-  const [tabs, setTabs] = useState<SideBarItem[]>(data);
   const path = usePathname();
-
-  // Whenever the path changes, update the tabs to reflect which path is currently active
-  useEffect(() => {
-    setTabs(currentTabs => currentTabs.map(item => updateSideBarItem(item)))
-  },[path])
-
-  // Tabs are updated to reflect which is active based on current path
-  const updateSideBarItem = useCallback((item: SideBarItem) => {
-    // Remove leading '/' and check that the current path matches the tab's path
-    const strippedPath = path.slice(1);
-    item.tabs = item.tabs.map(tab => {
-      // For home (empty path), only match if strippedPath is exactly empty
-      // For other paths, check if strippedPath starts with the tab path
-      if (tab.path === "") {
-        tab.isActive = strippedPath === "";
-      } else {
-        tab.isActive = strippedPath.startsWith(tab.path);
-      }
-      return tab;
-    })
-    return item;
-  },[path, tabs])
+  const tabs = data;
 
   return (
     <Sidebar side="left" variant="sidebar" collapsible="icon">
@@ -102,11 +85,11 @@ export function AppSidebar() {
                     const Icon = tab.icon;
                     return (
                         <SidebarMenuItem key={tab.title}>
-                            <SidebarMenuButton asChild isActive={tab.isActive} className="cursor-pointer">
-                                <a href={tab.path}>
+                            <SidebarMenuButton asChild isActive={isTabActive(tab.path, path)} className="cursor-pointer">
+                                <Link href={tab.path}>
                                   <Icon />
                                   {tab.title}
-                                </a>
+                                </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
                     )

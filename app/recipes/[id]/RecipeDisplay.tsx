@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
-import { ArrowUpRight, Clock, ExternalLink, Users } from "lucide-react";
+import Image from "next/image";
+import { Clock, ExternalLink, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,6 +98,20 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                 </div>
             </div>
 
+            {/* Hero image (only when one exists — no placeholder on the detail page) */}
+            {recipe.imageUrl && (
+                <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-muted">
+                    <Image
+                        src={recipe.imageUrl}
+                        alt={recipe.name}
+                        fill
+                        priority
+                        className="object-cover"
+                        sizes="(max-width: 896px) 100vw, 896px"
+                    />
+                </div>
+            )}
+
             {/* Ingredients Section */}
             <Card>
                 <CardHeader>
@@ -112,6 +126,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                             )}
                         </div>
                     </div>
+                    <p className="text-xs text-muted-foreground">Check off the ingredients you already have.</p>
                     {savedCost > 0 && (
                         <p className="text-xs text-muted-foreground">
                             You have {Object.values(localHasIngredient).filter(Boolean).length} ingredients
@@ -120,39 +135,47 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                     )}
                 </CardHeader>
                 <CardContent>
-                    {/* TODO: Verify that ingredient Notes display correctly */}
-                    <ul className="space-y-2">
+                    {/* Two columns on wider screens to cut down on empty space. Each row is a full-width
+                        label, so clicking/hovering anywhere on it toggles the checkbox. */}
+                    <ul className="grid gap-1 sm:grid-cols-2">
                         {recipe.ingredients.map((ing, idx) => {
                             const hasIt = ing.ingredientId ? localHasIngredient[ing.ingredientId] : false;
                             const checkboxId = `ingredient-${ing.ingredientId || idx}`;
+                            const amount = formatAmount(ing);
 
                             return (
-                                <li key={ing.ingredientId || idx} className="flex items-start gap-3">
-                                    {ing.ingredientId && (
-                                        <Checkbox
-                                            id={checkboxId}
-                                            checked={hasIt}
-                                            onCheckedChange={() => toggleIngredient(ing.ingredientId!)}
-                                            className="mt-1"
-                                        />
-                                    )}
+                                <li key={ing.ingredientId || idx}>
                                     <Label
                                         htmlFor={checkboxId}
-                                        className={`flex flex-1 cursor-pointer flex-col ${
-                                            hasIt ? "text-muted-foreground" : ""
+                                        className={`cursor-pointer items-start gap-3 rounded-md px-2 py-2 font-normal leading-snug transition-colors hover:bg-accent ${
+                                            hasIt ? "bg-muted/60 text-muted-foreground" : ""
                                         }`}
                                     >
-                                        <div className="flex items-baseline justify-between gap-2">
-                                            <span className={hasIt ? "line-through" : ""}>
-                                                {formatAmount(ing)} {NormalString(ing.name)}
-                                                {ing.note && <span className="text-xs"> ({ing.note})</span>}
+                                        {ing.ingredientId && (
+                                            <Checkbox
+                                                id={checkboxId}
+                                                checked={hasIt}
+                                                onCheckedChange={() => toggleIngredient(ing.ingredientId!)}
+                                                className="mt-0.5"
+                                            />
+                                        )}
+                                        <span className="min-w-0 flex-1 text-left">
+                                            <span className={`block font-medium ${hasIt ? "line-through" : ""}`}>
+                                                {NormalString(ing.name)}
                                             </span>
-                                            {ing.cost && (
-                                                <span className={`text-sm ${hasIt ? "line-through" : ""}`}>
-                                                    ${ing.cost.toFixed(2)}
+                                            {(amount || ing.note) && (
+                                                <span className="block text-xs text-muted-foreground">
+                                                    {amount}
+                                                    {amount && ing.note && " · "}
+                                                    {ing.note}
                                                 </span>
                                             )}
-                                        </div>
+                                        </span>
+                                        {ing.cost ? (
+                                            <span className={`shrink-0 tabular-nums ${hasIt ? "line-through" : ""}`}>
+                                                ${ing.cost.toFixed(2)}
+                                            </span>
+                                        ) : null}
                                     </Label>
                                 </li>
                             );

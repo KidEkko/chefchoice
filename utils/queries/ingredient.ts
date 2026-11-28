@@ -1,0 +1,83 @@
+import { cacheLife } from "next/cache";
+import { sql } from "@/utils";
+import { Ingredient, IngredientRow, IngredientRowsToIngredient } from "@/utils/types";
+
+/**
+ * Fetches every ingredient in the database (used by the home page picker and the pantry editor).
+ * The ingredients table is small and rarely changes, so the whole table is fetched and
+ * cached for hours via `'use cache'` (requires `cacheComponents` in next.config.ts).
+ * Returns an empty list on DB failure so the pages still render.
+ */
+export async function GetIngredients(): Promise<Ingredient[]> {
+  'use cache'
+  cacheLife('hours')
+
+  try {
+    const query = (await sql`SELECT * FROM ingredients`) as IngredientRow[];
+    return IngredientRowsToIngredient(query);
+  } catch (error) {
+    console.error("Database error:", error);
+    return [];
+  }
+}
+
+interface ResolvedRow { input: string; id: number; name: string }
+
+/**
+ * Resolves free-text ingredient names to canonical ingredient ids, in a single query:
+ *   1. exact match on ingredients.name
+ *   2. otherwise a match in ingredient_aliases (e.g. "plain flour" → flour)
+ *   3. otherwise the name is inserted as a brand-new ingredient
+ * Names are trimmed + lowercased first. Returns a map keyed by the normalized input name.
+ */
+export async function ResolveIngredientNames(names: string[]): Promise<Map<string, { id: number; name: string }>> {
+  // The final SELECT can't see rows inserted by the `inserted` CTE (same snapshot), hence the UNION ALL.
+  const rows = (await sql`
+    WITH input AS (
+      SELECT DISTINCT lower(trim(n)) AS name FROM unnest(${names}::text[]) AS n WHERE trim(n) <> ''
+    ),
+    matched AS (
+      SELECT input.name AS input, coalesce(i.ingredient_id, a.ingredient_id) AS id
+      FROM input
+      LEFT JOIN ingredients i ON i.name = input.name
+      LEFT JOIN ingredient_aliases a ON a.alias = input.name
+    ),
+    inserted AS (
+      INSERT INTO ingredients (name)
+      SELECT input FROM matched WHERE id IS NULL
+      ON CONFLICT (name) DO UPDATE SET name = EXCLUDED.name
+      RETURNING ingredient_id, name
+    )
+    SELECT m.input, i.ingredient_id AS id, i.name
+    FROM matched m JOIN ingredients i ON i.ingredient_id = m.id
+    UNION ALL
+    SELECT name AS input, ingredient_id AS id, name FROM inserted
+  `) as ResolvedRow[];
+
+  return new Map(rows.map((r) => [r.input, { id: r.id, name: r.name }]));
+}
+
+/**
+ * Gives each ingredient its canonical id + name (see ResolveIngredientNames) and merges entries that
+ * resolve to the same ingredient (e.g. "egg" and "eggs" in one submission). The first entry is kept and
+ * the others' amount/unit are appended to its note, since amounts are free text and can't be summed.
+ * Entries with blank names are dropped.
+ */
+export async function WithCanonicalIngredients(ingredients: Ingredient[]): Promise<Ingredient[]> {
+  const resolved = await ResolveIngredientNames(ingredients.map((ing) => ing.name ?? ""));
+  const byId = new Map<number, Ingredient>();
+
+  for (const ing of ingredients) {
+    const match = resolved.get((ing.name ?? "").trim().toLowerCase());
+    if (!match) continue;
+
+    const existing = byId.get(match.id);
+    if (!existing) {
+      byId.set(match.id, { ...ing, ingredientId: match.id, name: match.name });
+      continue;
+    }
+    const extra = [ing.amount, ing.unit, ing.note].filter((v) => v !== undefined && v !== null && String(v).trim()).join(" ");
+    if (extra) existing.note = existing.note ? `${existing.note}; + ${extra}` : `+ ${extra}`;
+  }
+  return [...byId.values()];
+}

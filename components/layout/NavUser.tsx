@@ -84,7 +84,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup> 
               <DropdownMenuItem asChild>
-                <Link className="cursor-pointer" href="profile">
+                <Link className="cursor-pointer" href="/profile">
                   <User />
                   Profile
                 </Link>
@@ -93,7 +93,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link className="cursor-pointer" href="pantry">
+                <Link className="cursor-pointer" href="/pantry">
                   <Apple />
                   My Pantry
                 </Link>

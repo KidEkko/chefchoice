@@ -38,10 +38,10 @@ export function PantryProvider({ initialPantry, children }: PantryProviderProps)
   const [pantry, setPantry] = useState<Pantry | undefined>(initialPantry);
   const { user } = useUser();
 
-  // Fetch pantry data when user is available
+  // Fetch pantry data when a user logs in (the server reads who they are from the session cookie)
   useEffect(() => {
     if (user) {
-      GetUserPantry(user).then(userPantry => {
+      GetUserPantry().then(userPantry => {
         if (userPantry) {
           setPantry(userPantry);
         }

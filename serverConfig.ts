@@ -2,6 +2,7 @@ export const Paths = Object.freeze({
     HOME: "/",
     LOGIN: "/login",
     PROFILE: "/profile",
+    PANTRY: "/pantry",
     NOT_FOUND: "/404",
 });
 

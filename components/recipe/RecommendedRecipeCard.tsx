@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check, ChevronDown, ChevronUp, Clock, Plus, Users } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, Check, ChevronDown, ChevronUp, Clock, ImageIcon, Plus, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,8 +45,30 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
     const href = `/recipes/${recipe.recipeId}${ingredientIds ? `?ingredientIds=${ingredientIds}` : ''}`;
 
     return (
-        <Card>
-            <Collapsible open={open} onOpenChange={setOpen}>
+        <Card className="flex-row gap-0 py-0">
+            {/* Image column: spans the full height of the card, left of the regular card content */}
+            <Link
+                href={href}
+                tabIndex={-1}
+                aria-hidden
+                className="relative min-h-32 w-28 shrink-0 self-stretch overflow-hidden bg-muted sm:w-44"
+            >
+                {recipe.imageUrl ? (
+                    <Image
+                        src={recipe.imageUrl}
+                        alt=""
+                        fill
+                        className="object-cover transition-transform hover:scale-105"
+                        sizes="(max-width: 640px) 112px, 176px"
+                    />
+                ) : (
+                    <div className="flex h-full items-center justify-center">
+                        <ImageIcon className="size-8 text-muted-foreground/50" />
+                    </div>
+                )}
+            </Link>
+
+            <Collapsible open={open} onOpenChange={setOpen} className="min-w-0 flex-1 py-4">
                 <CardHeader className="gap-3">
                     <div className="flex flex-wrap items-start gap-2">
                         <CardTitle className="text-base">

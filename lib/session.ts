@@ -1,4 +1,6 @@
-"use server";
+// server-only (not "use server"): these helpers sign and read session tokens, so they must never be
+// exposed as callable server actions. Importing this file from a client component is a build error.
+import "server-only";
 
 import { SignJWT, type JWTPayload, jwtVerify } from "jose";
 import { CookieString } from "@util/constants";
@@ -14,7 +16,7 @@ export type DecodedSession = User & JWTPayload;
 // Encrypt a payload using with jose
 // Uses a default of 1 week of time
 export async function encrypt(payload: JWTPayload): Promise<string> {
-  var encoder = new SignJWT(payload)
+  const encoder = new SignJWT(payload)
   encoder.setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d");
@@ -24,8 +26,8 @@ export async function encrypt(payload: JWTPayload): Promise<string> {
 
 // Decrypt a token
 // Expected to be a User session token
+// Not cached: verification checks the token's expiry against the current time.
 export async function decrypt(session: string | Uint8Array | undefined): Promise<DecodedSession | undefined> {
-  "use cache";
   if (session !== undefined) {
     try {
       const { payload } = await jwtVerify<DecodedSession>(session, encodedKey, {
