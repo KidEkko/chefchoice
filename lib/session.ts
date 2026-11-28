@@ -26,7 +26,6 @@ export async function encrypt(payload: JWTPayload): Promise<string> {
 
 // Decrypt a token
 // Expected to be a User session token
-// Not cached: verification checks the token's expiry against the current time.
 export async function decrypt(session: string | Uint8Array | undefined): Promise<DecodedSession | undefined> {
   if (session !== undefined) {
     try {
@@ -46,7 +45,7 @@ const WEEK_IN_SECONDS: number = 60 * 60 * 24 * 7;
 
 // Current session format: { id, username, email }
 export async function createSession(session: User) {
-  const token = await encrypt({ ...session, WEEK_IN_SECONDS });
+  const token = await encrypt({ ...session });
 
   const cookie = await cookies();
   cookie.set(CookieString.UserToken, token, secureCookie(WEEK_IN_SECONDS));

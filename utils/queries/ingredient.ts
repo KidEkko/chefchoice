@@ -13,10 +13,14 @@ export async function GetIngredients(): Promise<Ingredient[]> {
   cacheLife('hours')
 
   try {
-    const query = (await sql`SELECT * FROM ingredients`) as IngredientRow[];
+    const query = (await sql`SELECT * FROM ingredients ORDER BY name ASC`) as IngredientRow[];
     return IngredientRowsToIngredient(query);
   } catch (error) {
-    console.error("Database error:", error);
+    console.error("Failed to fetch ingredients:", error);
+    // Log more details about the error for debugging
+    if (error instanceof Error) {
+      console.error("Error details:", error.message, error.stack);
+    }
     return [];
   }
 }
