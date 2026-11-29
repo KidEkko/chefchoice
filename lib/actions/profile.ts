@@ -1,6 +1,7 @@
 "use server"
 
-import { sql, checkPassword, SaltyPass } from "@/utils";
+import { sql } from "@/lib/db";
+import { checkPassword, SaltyPass } from "@/lib/passwords";
 import { verifySession, updateSession } from "@/lib/session";
 import { UserAuthRow } from "@/utils/types";
 import { revalidatePath } from "next/cache";

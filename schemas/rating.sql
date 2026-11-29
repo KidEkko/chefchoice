@@ -1,3 +1,4 @@
+-- Table is not currently used
 CREATE TABLE ratings (
   row_id serial primary key,
   user_id integer references users,

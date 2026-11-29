@@ -1,4 +1,4 @@
-import { sql } from "@/utils";
+import { sql } from "@/lib/db";
 import { RecipeRow, RowToRecipe } from "@/utils/types/recipe";
 import { INGREDIENTS_SUBQUERY } from "@/utils/queries/recipe";
 import { notFound } from "next/navigation";

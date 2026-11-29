@@ -1,4 +1,4 @@
-import { sql } from "@/utils";
+import { sql } from "@/lib/db";
 
 /**
  * Shared SQL fragment for fetching recipe ingredients as JSON

@@ -2,7 +2,8 @@ import { ChefResponse, GenericHandler } from "@/utils/api/response";
 import { verifySession } from "@lib/session";  
 import { ApiError, User, UserAuthRow } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
-import { sql, checkPassword } from "@/utils";
+import { sql } from "@/lib/db";
+import { checkPassword } from "@/lib/passwords";
 
 const PROCESS = "Update User";
 export async function POST(req: Request) {

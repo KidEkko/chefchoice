@@ -1,6 +1,6 @@
 import { ChefResponse, GenericHandler } from "@/utils/api"; 
 import { ApiError, IngredientRow, RecipeRow, RowToRecipe } from "@/utils/types";  
-import { sql } from "@/utils";
+import { sql } from "@/lib/db";
 
 const PROCESS = "Get Recipe";
 export async function POST(req: Request) {

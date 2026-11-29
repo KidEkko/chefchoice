@@ -1,4 +1,5 @@
 import { ApiError } from "@/utils/types";
+import { ErrorMessages } from "@/serverConfig";
 
 export class ChefResponse {
   response: Response;
@@ -19,8 +20,9 @@ export class ChefResponse {
     this.response.headers.set(name, value);
   }
 
+  // toBody() is needed: Error.message isn't enumerable, so JSON.stringify(err) would drop it
   setError(err: ApiError) {
-    this.setData(err);
+    this.setData(err.toBody());
     this.status = err.status || 500;
   }
 
@@ -50,9 +52,9 @@ export async function GenericHandler(req: Request, handler: Handler, process: st
     await handler(req, Resp);
   } catch (err) {
     console.log(err)
-    // TODO: not even sure if I need this
-    if (err instanceof ApiError)
-      Resp.setError(err);
+    // ApiErrors carry a status and a user-facing message. Anything else (a failed query, a bug) becomes a
+    // generic 500, so the client sees a failure and internal details aren't sent to it.
+    Resp.setError(err instanceof ApiError ? err : new ApiError(ErrorMessages.Server.GENERIC, { status: 500 }));
   }
 
   console.timeEnd(`${process}`);

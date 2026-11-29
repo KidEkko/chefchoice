@@ -2,7 +2,8 @@ import { ChefResponse, GenericHandler } from "@/utils/api";
 import { createSession } from "@lib/session";
 import { ApiError, UserAuthRow, UserAuthRowToUser } from "@/utils/types"; 
 import { ErrorMessages } from "@/serverConfig";
-import { sql, checkPassword } from "@/utils"; 
+import { sql } from "@/lib/db";
+import { checkPassword } from "@/lib/passwords";
 
 const PROCESS = "Authentication";
 export async function POST(req: Request) {
@@ -27,7 +28,7 @@ async function logInCheck(req: Request, resp: ChefResponse) {
 
   checkPassword(user.password, userInfo.password);
 
-  // Create session with full user info (including password for session)
+  // Session holds id, username and email only (never the password hash)
   const session = UserAuthRowToUser(userInfo);
   await createSession(session);
 

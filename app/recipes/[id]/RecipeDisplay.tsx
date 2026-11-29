@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { NormalString } from "@/utils/constants";
 import { Recipe, Ingredient } from "@/utils/types";
 import { usePantry } from "@/components/providers";
+import { COST_ESTIMATE_NOTE, formatCost, sumCosts } from "@/utils/cost";
+import { formatQuantity } from "@/utils/units";
 
 interface RecipeDisplayProps {
     recipe: Recipe;
@@ -52,7 +54,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
         let adjusted = 0;
 
         recipe.ingredients.forEach(ing => {
-            const cost = ing.cost || 0;
+            const cost = sumCosts([ing]);
             total += cost;
 
             const hasIt = ing.ingredientId ? localHasIngredient[ing.ingredientId] : false;
@@ -127,6 +129,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                         </div>
                     </div>
                     <p className="text-xs text-muted-foreground">Check off the ingredients you already have.</p>
+                    <p className="text-xs text-muted-foreground">{COST_ESTIMATE_NOTE}</p>
                     {savedCost > 0 && (
                         <p className="text-xs text-muted-foreground">
                             You have {Object.values(localHasIngredient).filter(Boolean).length} ingredients
@@ -171,11 +174,11 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                                                 </span>
                                             )}
                                         </span>
-                                        {ing.cost ? (
+                                        {formatCost(ing.cost) && (
                                             <span className={`shrink-0 tabular-nums ${hasIt ? "line-through" : ""}`}>
-                                                ${ing.cost.toFixed(2)}
+                                                {formatCost(ing.cost)}
                                             </span>
-                                        ) : null}
+                                        )}
                                     </Label>
                                 </li>
                             );
@@ -217,6 +220,5 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
 }
 
 function formatAmount(ing: Ingredient): string {
-    if (ing.amount == null) return "";
-    return `${ing.amount}${ing.unit ? ` ${ing.unit}` : ""}`;
+    return formatQuantity(ing.amount, ing.unit);
 }

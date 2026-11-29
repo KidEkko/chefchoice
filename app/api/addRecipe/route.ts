@@ -2,7 +2,7 @@ import { ChefResponse, GenericHandler } from "@/utils/api";
 import { verifySession } from "@/lib/session";
 import { ApiError, Ingredient, Recipe } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
-import { sql } from "@/utils/sql";
+import { sql } from "@/lib/db";
 import { WithCanonicalIngredients } from "@/utils/queries/ingredient";
 
 const PROCESS = "Add Recipe";

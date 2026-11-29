@@ -2,7 +2,9 @@ import { GenericHandler, ChefResponse } from "@/utils/api";
 import { createSession } from "@lib/session";
 import { ErrorMessages } from "@/serverConfig";
 import { ApiError, User } from "@/utils/types";
-import { sql, SaltyPass } from "@/utils";
+import { sql } from "@/lib/db";
+import { SaltyPass } from "@/lib/passwords";
+import { validateNewUser } from "@/utils/validation";
 
 const PROCESS = "User Signup";
 export async function POST(req: Request) {
@@ -10,25 +12,13 @@ export async function POST(req: Request) {
 }
 
 async function addUser(req: Request, resp: ChefResponse) {
-  const user = await req.json();
+  // Validate first, so bad input never reaches the database
+  const user = validateNewUser(await req.json());
 
   // Check if email is already in use (excluding deleted accounts)
   let query =
     await sql`SELECT 1 FROM users WHERE email = ${user.email} AND NOT is_deleted;`;
   if (!!query.length) throw new ApiError(ErrorMessages.Auth.EMAIL_IN_USE, {status: 409});
-
-  // Validate username format
-  if (!user.username || user.username.length < 4) {
-    throw new ApiError(ErrorMessages.Validation.USERNAME_TOO_SHORT, {status: 400});
-  }
-  if (!/^[a-zA-Z0-9]+$/.test(user.username)) {
-    throw new ApiError(ErrorMessages.Validation.USERNAME_INVALID_FORMAT, {status: 400});
-  }
-
-  // Validate password length server-side
-  if (!user.password || user.password.length < 8) {
-    throw new ApiError(ErrorMessages.Validation.PASSWORD_TOO_SHORT, {status: 400});
-  }
 
   const pass = SaltyPass(user.password);
 

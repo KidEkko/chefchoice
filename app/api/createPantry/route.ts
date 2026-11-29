@@ -1,15 +1,19 @@
-import { ChefResponse, GenericHandler } from "@/utils/api"; 
+import { ChefResponse, GenericHandler } from "@/utils/api";
 import { verifySession } from "@/lib/session";
-import { ApiError, Ingredient, Pantry, Recipe } from "@/utils/types";
+import { ApiError, Pantry } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
-import { sql } from "@/utils/sql";
-import { WithCanonicalIngredients } from "@/utils/queries/ingredient";
+import { WithExistingIngredientIds } from "@/utils/queries/ingredient";
+import { ReplacePantryIngredients } from "@/utils/queries/pantry";
 
 const PROCESS = "Create Pantry";
 export async function POST(req: Request) {
     return await GenericHandler(req, createPantry, PROCESS);
 }
 
+/**
+ * Saves the logged-in user's pantry. Same as updatePantry, except that at least one valid
+ * ingredient is required. Calling it again replaces the pantry rather than adding duplicates.
+ */
 async function createPantry(req: Request, resp: ChefResponse) {
     const session = await verifySession();
     if (!session)
@@ -17,38 +21,13 @@ async function createPantry(req: Request, resp: ChefResponse) {
 
     const pantry = await req.json() as Pantry;
 
-    if (!pantry.ingredients || !pantry.ingredients.length) {
+    // Pantry items are picked from the existing ingredient list, so only known ids are accepted
+    // (never inserts new ingredients)
+    const ingredients = await WithExistingIngredientIds(pantry.ingredients ?? []);
+    if (!ingredients.length) {
         throw new ApiError(ErrorMessages.Pantry.CREATE_FAILED, {status: 400});
     }
 
-    const row = await sql`INSERT INTO Pantries (user_id) VALUES (${session.id})
-        ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id RETURNING pantry_id;`;
-
-    const pantryId = row[0].pantry_id
-
-    // Resolve names to canonical ingredient ids (exact name → alias → insert new), merging duplicates
-    const ingredientsWithIds = await WithCanonicalIngredients(pantry.ingredients);
-
-    // TODO: Revisit this JSON transformation approach - consider using a more type-safe method
-    // Prepare ingredients for database insertion
-    const ingredientsForDb = ingredientsWithIds.map(ing => ({
-        id: ing.ingredientId,
-        amount: ing.amount || 0,
-        unit: ing.unit || '',
-        note: ing.note || ''
-    }));
-    const ingredientsJson = JSON.stringify(ingredientsForDb);
-
-    // Insert pantry-to-ingredients relationships
-    await sql`INSERT INTO Pantry_to_ingredients (pantry_id, ingredient_id, amount, unit, note)
-        SELECT ${pantryId}, x.id, x.amount, x.unit, x.note
-        FROM jsonb_to_recordset(${ingredientsJson}::jsonb)
-        AS x(id integer, amount numeric, unit text, note text)`
-
-    // Return the created pantry
-    resp.setData({
-        pantryId,
-        ingredients: ingredientsWithIds
-    });
-    return;
+    const pantryId = await ReplacePantryIngredients(session.id, ingredients);
+    resp.setData({ pantryId, ingredients });
 }

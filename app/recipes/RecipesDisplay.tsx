@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Filter } from "lucide-react";
+import type { DifficultyFilter, SortOption } from "./params";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -34,8 +35,6 @@ interface RecipesDisplayProps {
     currentDifficulty: string;
 }
 
-type SortOption = "newest" | "oldest" | "most_ingredients" | "fewest_ingredients" | "a-z";
-type DifficultyFilter = "all" | "easy" | "medium" | "hard";
 
 const SORT_LABELS: Record<SortOption, string> = {
     newest: "Newest First",

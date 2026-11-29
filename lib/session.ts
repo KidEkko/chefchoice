@@ -45,7 +45,10 @@ const WEEK_IN_SECONDS: number = 60 * 60 * 24 * 7;
 
 // Current session format: { id, username, email }
 export async function createSession(session: User) {
-  const token = await encrypt({ ...session });
+  // Only these fields go in the token: it's signed, not encrypted, so anyone with the cookie can read it.
+  // Picking them here also strips the password hash from older tokens when they're renewed.
+  const { id, username, email } = session;
+  const token = await encrypt({ id, username, email });
 
   const cookie = await cookies();
   cookie.set(CookieString.UserToken, token, secureCookie(WEEK_IN_SECONDS));

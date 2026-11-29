@@ -1,8 +1,9 @@
 import { ChefResponse, GenericHandler } from "@/utils/api";
 import { RecipeRow } from "@/utils/types";
-import { sql } from "@/utils";
+import { sql } from "@/lib/db";
 import { RowsToRecipes } from "@/utils/types/recipe";
 import { INGREDIENTS_SUBQUERY } from "@/utils/queries/recipe";
+import { orderByIds } from "@/utils/order";
 
 const PROCESS = "Recommend Recipes";
 export async function POST(req: Request) {
@@ -68,7 +69,8 @@ async function recommendRecipes(req: Request, resp: ChefResponse) {
       WHERE NOT r.is_deleted AND r.recipe_id = ANY(${recipeIds}::int[])
     `) as RecipeRow[];
 
-  resp.setData(RowsToRecipes(recipes))
+  // ANY(...) returns rows in no particular order, so restore the ranking from the first query
+  resp.setData(RowsToRecipes(orderByIds(recipes, recipeIds, (r) => r.recipe_id)))
   return;
 }
 
@@ -118,7 +120,6 @@ async function getDefaultRecipes() {
     ) diverse
   `) as DefaultRecipeIdRow[];
 
-  // TODO: throw error here?
   if (!recommendations.length) {
     return [];
   }
@@ -136,6 +137,6 @@ async function getDefaultRecipes() {
     WHERE NOT r.is_deleted AND r.recipe_id = ANY(${recipeIds}::int[])
   `) as RecipeRow[];
 
-  return RowsToRecipes(recipes);
+  return RowsToRecipes(orderByIds(recipes, recipeIds, (r) => r.recipe_id));
 }
 

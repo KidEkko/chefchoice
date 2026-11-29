@@ -11,6 +11,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Progress } from "@/components/ui/progress";
 import { NormalString } from "@/utils/constants";
 import { Ingredient, Recipe } from "@/utils/types";
+import { formatCost, sumCosts } from "@/utils/cost";
+import { formatQuantity } from "@/utils/units";
 
 interface RecommendedRecipeCardProps {
     recipe: Recipe;
@@ -30,8 +32,8 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
         return {
             have,
             need,
-            // Assumes `cost` is the price of this recipe line. Adjust if it is per base unit.
-            needCost: need.reduce((sum, i) => sum + (i.cost ?? 0), 0),
+            // cost is a rough per-recipe-use estimate (see utils/cost.ts), so the total is a sum of lines
+            needCost: sumCosts(need),
             steps: recipe.instructions,
             totalMinutes: (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0),
         };
@@ -112,7 +114,12 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
                         </div>
 
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                            {needCost > 0 && <b>About ${needCost.toFixed(2)} to buy</b>}
+                            {needCost > 0 && (
+                                <span>
+                                    <b>About {formatCost(needCost)} to buy</b>{" "}
+                                    <span className="text-xs text-muted-foreground">(rough estimate)</span>
+                                </span>
+                            )}
                             {totalMinutes > 0 && (
                                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                                     <Clock className="size-4" aria-hidden /> {totalMinutes} min
@@ -177,7 +184,7 @@ function IngredientList({ title, items, emptyText, showCost }: IngredientListPro
                             <span>{NormalString(ing.name)}</span>
                             <span className="ml-auto text-muted-foreground">
                                 {formatAmount(ing)}
-                                {showCost && ing.cost ? ` · $${ing.cost}` : ""}
+                                {showCost && formatCost(ing.cost) ? ` · ${formatCost(ing.cost)}` : ""}
                             </span>
                         </li>
                     ))}
@@ -188,6 +195,5 @@ function IngredientList({ title, items, emptyText, showCost }: IngredientListPro
 }
 
 function formatAmount(ing: Ingredient): string {
-    if (ing.amount == null) return "";
-    return `${ing.amount}${ing.unit ? ` ${ing.unit}` : ""}`;
+    return formatQuantity(ing.amount, ing.unit);
 }

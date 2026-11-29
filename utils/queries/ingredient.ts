@@ -1,5 +1,5 @@
 import { cacheLife } from "next/cache";
-import { sql } from "@/utils";
+import { sql } from "@/lib/db";
 import { Ingredient, IngredientRow, IngredientRowsToIngredient } from "@/utils/types";
 
 /**
@@ -13,7 +13,8 @@ export async function GetIngredients(): Promise<Ingredient[]> {
   cacheLife('hours')
 
   try {
-    const query = (await sql`SELECT * FROM ingredients ORDER BY name ASC`) as IngredientRow[];
+    // cost::float8 because the Neon driver returns numeric columns as strings
+    const query = (await sql`SELECT ingredient_id, name, cost::float8 AS cost, base_unit FROM ingredients ORDER BY name ASC`) as IngredientRow[];
     return IngredientRowsToIngredient(query);
   } catch (error) {
     console.error("Failed to fetch ingredients:", error);
@@ -23,6 +24,32 @@ export async function GetIngredients(): Promise<Ingredient[]> {
     }
     return [];
   }
+}
+
+/**
+ * For callers that pick from the existing ingredient list (the pantry editor): keeps only entries whose
+ * ingredientId exists, fills in the stored name, and drops repeated ids (keeping the first).
+ * Never inserts, so a request can't add new ingredients this way. Free-text names go through
+ * WithCanonicalIngredients instead.
+ */
+export async function WithExistingIngredientIds(ingredients: Ingredient[]): Promise<Ingredient[]> {
+  const ids = [...new Set(ingredients.map((ing) => Number(ing.ingredientId)).filter(Number.isInteger))];
+  if (!ids.length) return [];
+
+  const rows = (await sql`SELECT ingredient_id, name FROM ingredients WHERE ingredient_id = ANY(${ids}::int[])`) as
+    { ingredient_id: number; name: string }[];
+  const names = new Map(rows.map((r) => [r.ingredient_id, r.name]));
+
+  const seen = new Set<number>();
+  const result: Ingredient[] = [];
+  for (const ing of ingredients) {
+    const id = Number(ing.ingredientId);
+    const name = names.get(id);
+    if (name === undefined || seen.has(id)) continue;
+    seen.add(id);
+    result.push({ ...ing, ingredientId: id, name });
+  }
+  return result;
 }
 
 interface ResolvedRow { input: string; id: number; name: string }

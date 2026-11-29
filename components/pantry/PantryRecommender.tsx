@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { RecommendedRecipeCard } from "@/components/recipe/RecommendedRecipeCard";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,9 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
     // Snapshot of what was searched, so chips don't change when the user keeps editing the picker
     const [searchedIds, setSearchedIds] = useState<Set<number>>(new Set());
 
-    const [pantrySet] = useState(() => new Set(pantry?.ingredients.map(ing => ing.ingredientId)));
+    // Derived from the pantry on every change: the pantry is fetched client-side after mount,
+    // so a one-time snapshot here would always be empty on a full page load
+    const pantrySet = useMemo(() => new Set(pantry?.ingredients.map(ing => ing.ingredientId)), [pantry]);
 
     // Toggle function to update the selection state of individual checkboxes
     const toggle = useCallback((id: number, selected: boolean) => {

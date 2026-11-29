@@ -1,15 +1,19 @@
 import { ChefResponse, GenericHandler } from "@/utils/api";
 import { verifySession } from "@/lib/session";
-import { ApiError, Ingredient, Pantry } from "@/utils/types";
+import { ApiError, Pantry } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
-import { sql } from "@/utils/sql";
-import { WithCanonicalIngredients } from "@/utils/queries/ingredient";
+import { WithExistingIngredientIds } from "@/utils/queries/ingredient";
+import { ReplacePantryIngredients } from "@/utils/queries/pantry";
 
 const PROCESS = "Update Pantry";
 export async function POST(req: Request) {
     return await GenericHandler(req, updatePantry, PROCESS);
 }
 
+/**
+ * Replaces the logged-in user's pantry with the submitted ingredients (used by the pantry page).
+ * An empty list clears the pantry; the pantry page asks the user to confirm before sending one.
+ */
 async function updatePantry(req: Request, resp: ChefResponse) {
     const session = await verifySession();
     if (!session)
@@ -17,48 +21,14 @@ async function updatePantry(req: Request, resp: ChefResponse) {
 
     const pantry = await req.json() as Pantry;
 
-    // Get or create pantry for user
-    const row = await sql`INSERT INTO Pantries (user_id) VALUES (${session.id})
-        ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id RETURNING pantry_id;`;
-
-    const pantryId = row[0].pantry_id
-
-    // Always delete existing pantry items (even if updating to empty pantry)
-    await sql`DELETE FROM Pantry_to_ingredients WHERE pantry_id = ${pantryId}`;
-
-    // If no ingredients provided, return empty pantry
-    // (The pantry page asks the user to confirm before sending an empty pantry)
-    if (!pantry.ingredients || !pantry.ingredients.length) {
-        resp.setData({
-            pantryId,
-            ingredients: []
-        });
-        return;
+    // Pantry items are picked from the existing ingredient list, so only known ids are accepted
+    // (never inserts new ingredients). A non-empty request with no valid ids is rejected,
+    // so a bad request can't wipe the pantry.
+    const ingredients = await WithExistingIngredientIds(pantry.ingredients ?? []);
+    if (pantry.ingredients?.length && !ingredients.length) {
+        throw new ApiError(ErrorMessages.Pantry.UPDATE_FAILED, {status: 400});
     }
 
-    // Resolve names to canonical ingredient ids (exact name → alias → insert new), merging duplicates
-    const ingredientsWithIds = await WithCanonicalIngredients(pantry.ingredients);
-
-    // TODO: Revisit this JSON transformation approach - consider using a more type-safe method
-    // Prepare ingredients for database insertion
-    const ingredientsForDb = ingredientsWithIds.map(ing => ({
-        id: ing.ingredientId,
-        amount: ing.amount || 0,
-        unit: ing.unit || '',
-        note: ing.note || ''
-    }));
-    const ingredientsJson = JSON.stringify(ingredientsForDb);
-
-    // Insert new pantry-to-ingredients relationships
-    await sql`INSERT INTO Pantry_to_ingredients (pantry_id, ingredient_id, amount, unit, note)
-        SELECT ${pantryId}, x.id, x.amount, x.unit, x.note
-        FROM jsonb_to_recordset(${ingredientsJson}::jsonb)
-        AS x(id integer, amount numeric, unit text, note text)`
-
-    // Return the updated pantry
-    resp.setData({
-        pantryId,
-        ingredients: ingredientsWithIds
-    });
-    return;
+    const pantryId = await ReplacePantryIngredients(session.id, ingredients);
+    resp.setData({ pantryId, ingredients });
 }

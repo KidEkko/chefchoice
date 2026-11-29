@@ -35,9 +35,6 @@ export interface RecipeRow {
   dietary_tags?: string[];
 }
 
-
-
-// TODO: confirm we want id to be separate here or if we add the id to the row construction
 export function RowToRecipe(recipeRow: RecipeRow, ingredientRows?: IngredientRow[]): Recipe {
   const ingredients = ingredientRows ?
     IngredientRowsToIngredient(ingredientRows) :
@@ -47,7 +44,7 @@ export function RowToRecipe(recipeRow: RecipeRow, ingredientRows?: IngredientRow
     name: recipeRow.name,
     createdBy: recipeRow.username,
     instructions: recipeRow.instructions,
-    ingredients: ingredients, // TODO: are we adding selecting here?
+    ingredients: ingredients, 
     createdOn: recipeRow.created_on || new Date(),
     rating: recipeRow.rating,
     sourceUrl: recipeRow.source_url,
