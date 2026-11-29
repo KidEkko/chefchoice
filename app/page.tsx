@@ -1,17 +1,50 @@
+import Image from "next/image";
 import { GetIngredients } from "@/utils/queries/ingredient";
 import { PantryRecommender } from "@/components/pantry/PantryRecommender";
-import { Suspense } from "react"; 
+import { Suspense } from "react";
+
+const gallery = [
+  { src: "/images/food-bowl.jpg", alt: "A colorful bowl of fresh vegetables" },
+  { src: "/images/food-ingredients.jpg", alt: "Fresh ingredients on a cutting board" },
+  { src: "/images/food-market.jpg", alt: "A wall of fresh produce at the market" },
+];
 
 export default function Home() {
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-semibold">Chef Choice</h1>
-        <p className="text-muted-foreground">Pick what you have, and we&apos;ll choose what&apos;s for dinner.</p>
-      </div>
+      <section className="relative h-52 overflow-hidden rounded-2xl animate-in fade-in zoom-in-95 duration-700 sm:h-64">
+        <Image
+          src="/images/food-plates.jpg"
+          alt="Three plated dishes on a wooden table"
+          fill
+          priority
+          sizes="(min-width: 896px) 896px, 100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="absolute bottom-0 space-y-1 p-6 text-white">
+          <h1 className="text-3xl font-semibold">Chef Choice</h1>
+          <p className="text-white/90">Pick what you have, and we&apos;ll choose what&apos;s for dinner.</p>
+        </div>
+      </section>
+
       <Suspense fallback={<PantryRecommenderSkeleton />}>
         <PantryRecommenderWrapper />
       </Suspense>
+
+      <section className="grid grid-cols-3 gap-3 animate-in fade-in slide-in-from-bottom-4 duration-700">
+        {gallery.map((photo) => (
+          <div key={photo.src} className="relative aspect-square overflow-hidden rounded-xl">
+            <Image
+              src={photo.src}
+              alt={photo.alt}
+              fill
+              sizes="(min-width: 896px) 290px, 33vw"
+              className="object-cover transition-transform duration-500 hover:scale-105"
+            />
+          </div>
+        ))}
+      </section>
     </main>
   );
 }
