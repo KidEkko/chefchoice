@@ -73,7 +73,11 @@ export function AppSidebar() {
 
   return (
     <Sidebar side="left" variant="sidebar" collapsible="icon">
-      <SidebarHeader />
+      <SidebarHeader className="items-center">
+        {/* Full logo when the sidebar is open, just the hat symbol when collapsed */}
+        <img src="/chef-choice-logo.png" alt="Chef Choice" className="h-28 w-auto group-data-[collapsible=icon]:hidden" />
+        <img src="/chef-choice-icon.png" alt="Chef Choice" className="hidden h-8 w-auto group-data-[collapsible=icon]:block" />
+      </SidebarHeader>
       <SidebarContent>
         {/* We create a SidebarGroup for each parent. */}
         {tabs.map((item) => (
