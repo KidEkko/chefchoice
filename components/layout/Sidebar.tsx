@@ -12,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { Apple, HomeIcon, LucideIcon, NotebookPen } from "lucide-react"
+import { Apple, Heart, HomeIcon, LucideIcon, NotebookPen } from "lucide-react"
 import Link from "next/link"
 import { NavUser } from "./NavUser" 
 import { usePathname } from "next/navigation"
@@ -47,18 +47,13 @@ const data: SideBarItem[] = [
               path: "/recipes",
               icon: NotebookPen,
             },
+            {
+              title: "Favorites",
+              path: "/favorites",
+              icon: Heart,
+            },
         ],
     },
-    // {
-    //     title: "More",
-    //     tabs: [
-    //         {
-    //             title: "Favorites",
-    //             path: "favorites",
-    //             icon: Heart,
-    //         },
-    //     ]
-    // }
 ];
 
 /** Home is only active on "/" exactly; other tabs are active for their path and anything below it */

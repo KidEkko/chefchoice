@@ -1,0 +1,136 @@
+"use client"
+
+import { useTransition } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowUpDown, Heart, Info } from "lucide-react";
+import { cn } from "cn";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuLabel,
+    DropdownMenuRadioGroup,
+    DropdownMenuRadioItem,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
+import { RecipeCard } from "@/components/recipe/RecipeCard";
+import { RecipePagination } from "@/components/recipe/RecipePagination";
+import { Recipe } from "@/utils/types";
+import { FAVORITE_SORT_LABELS, type FavoriteSortOption } from "./params";
+
+interface FavoritesDisplayProps {
+    recipes: Recipe[];
+    currentPage: number;
+    totalPages: number;
+    totalRecipes: number;
+    currentSort: FavoriteSortOption;
+    /** Favorites are only in this browser: shows the "make an account" note. */
+    isGuest?: boolean;
+    /** Still loading a guest's favorites: shows placeholder cards. */
+    loading?: boolean;
+}
+
+/**
+ * The favorites grid: the recipes page layout with a sort menu but no filters.
+ * Unfavoriting a recipe here empties its heart but leaves the card, so a mistaken click can be undone.
+ * It's gone the next time the page loads.
+ */
+export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipes, currentSort, isGuest, loading }: FavoritesDisplayProps) {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+    const [isPending, startTransition] = useTransition();
+
+    const updateSort = (sort: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (sort === "favorited") params.delete("sort");
+        else params.set("sort", sort);
+        params.delete("page");
+        const qs = params.toString();
+        startTransition(() => router.push(qs ? `/favorites?${qs}` : "/favorites"));
+    };
+
+    const buildPageUrl = (page: number) => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (page === 1) params.delete("page");
+        else params.set("page", page.toString());
+        const qs = params.toString();
+        return qs ? `/favorites?${qs}` : "/favorites";
+    };
+
+    return (
+        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-semibold">Your Favorites</h1>
+                    <p className="text-sm text-muted-foreground">
+                        {loading ? "Loading…" : `${totalRecipes} ${totalRecipes === 1 ? "recipe" : "recipes"} saved`}
+                    </p>
+                </div>
+
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm">
+                            <ArrowUpDown className="size-4" />
+                            Sort
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                        <DropdownMenuLabel>Sort By</DropdownMenuLabel>
+                        <DropdownMenuRadioGroup value={currentSort} onValueChange={updateSort}>
+                            {Object.entries(FAVORITE_SORT_LABELS).map(([value, label]) => (
+                                <DropdownMenuRadioItem key={value} value={value}>
+                                    {label}
+                                </DropdownMenuRadioItem>
+                            ))}
+                        </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+
+            {isGuest && (
+                <Alert>
+                    <Info className="size-4" />
+                    <AlertDescription>
+                        <p>
+                            Your favorites are saved in this browser only.{" "}
+                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an account</Link>
+                            {" "}or{" "}
+                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">log in</Link>
+                            {" "}to keep them on any device. They&apos;ll be added to your account automatically.
+                        </p>
+                    </AlertDescription>
+                </Alert>
+            )}
+
+            <div className={cn("flex flex-col gap-6 transition-opacity", isPending && "opacity-60")} aria-busy={isPending || loading}>
+                {loading ? (
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-[4/3] w-full rounded-xl" />)}
+                    </div>
+                ) : recipes.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
+                        <Heart className="size-10 text-muted-foreground/50" aria-hidden />
+                        <div className="space-y-1">
+                            <p className="font-medium">No favorites yet</p>
+                            <p className="text-sm text-muted-foreground">Tap the heart on any recipe to save it here.</p>
+                        </div>
+                        <Button variant="outline" asChild>
+                            <Link href="/recipes">Browse recipes</Link>
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        {recipes.map((recipe) => (
+                            <RecipeCard key={recipe.recipeId} recipe={recipe} />
+                        ))}
+                    </div>
+                )}
+
+                <RecipePagination currentPage={currentPage} totalPages={totalPages} buildPageUrl={buildPageUrl} />
+            </div>
+        </main>
+    );
+}

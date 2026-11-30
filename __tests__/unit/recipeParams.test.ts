@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { parseRecipeListParams, RECIPES_PER_PAGE, SORT_CLAUSES, SORT_OPTIONS } from "@/app/recipes/params";
+import {
+  containsPattern,
+  MAX_FILTER_INGREDIENTS,
+  MAX_SEARCH_LENGTH,
+  parseIngredientIds,
+  parseRecipeListParams,
+  RECIPES_PER_PAGE,
+  SORT_CLAUSES,
+  SORT_OPTIONS,
+} from "@/app/recipes/params";
 
 describe("parseRecipeListParams", () => {
   it("uses defaults when nothing is given", () => {
@@ -9,6 +18,8 @@ describe("parseRecipeListParams", () => {
       sort: "newest",
       sortClause: SORT_CLAUSES.newest,
       difficulty: "all",
+      ingredientIds: [],
+      search: "",
     });
   });
 
@@ -59,5 +70,45 @@ describe("parseRecipeListParams", () => {
   it("keeps known difficulties and drops unknown ones", () => {
     expect(parseRecipeListParams({ difficulty: "hard" }).difficulty).toBe("hard");
     expect(parseRecipeListParams({ difficulty: "impossible" }).difficulty).toBe("all");
+  });
+});
+
+describe("parseIngredientIds", () => {
+  it("reads a comma-separated list of ids", () => {
+    expect(parseIngredientIds("12,45, 7")).toEqual([12, 45, 7]);
+    expect(parseRecipeListParams({ ing: "3,4" }).ingredientIds).toEqual([3, 4]);
+  });
+
+  it("returns [] when there's nothing to parse", () => {
+    expect(parseIngredientIds(undefined)).toEqual([]);
+    expect(parseIngredientIds("")).toEqual([]);
+  });
+
+  it("drops anything that isn't a positive whole number that fits in a Postgres int", () => {
+    expect(parseIngredientIds("abc,0,-3,1.5,1e3,2147483648,8,;DROP TABLE x")).toEqual([8]);
+  });
+
+  it("drops repeats", () => {
+    expect(parseIngredientIds("5,5,6,5")).toEqual([5, 6]);
+  });
+
+  it(`keeps at most ${MAX_FILTER_INGREDIENTS} ids`, () => {
+    const raw = Array.from({ length: 25 }, (_, i) => i + 1).join(",");
+    expect(parseIngredientIds(raw)).toHaveLength(MAX_FILTER_INGREDIENTS);
+  });
+});
+
+describe("name search", () => {
+  it("trims the search and caps its length", () => {
+    expect(parseRecipeListParams({ q: "  chicken curry " }).search).toBe("chicken curry");
+    expect(parseRecipeListParams({ q: "x".repeat(500) }).search).toHaveLength(MAX_SEARCH_LENGTH);
+  });
+
+  it("matches the text anywhere in the name", () => {
+    expect(containsPattern("chick")).toBe("%chick%");
+  });
+
+  it("escapes LIKE wildcards so they match themselves", () => {
+    expect(containsPattern("50%_off\\")).toBe("%50\\%\\_off\\\\%");
   });
 });

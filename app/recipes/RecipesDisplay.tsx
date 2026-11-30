@@ -1,9 +1,10 @@
 "use client"
 
-import { useState } from "react";
+import { useCallback, useMemo, useOptimistic, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Filter } from "lucide-react";
-import type { DifficultyFilter, SortOption } from "./params";
+import { cn } from "cn";
+import { MAX_FILTER_INGREDIENTS, MAX_SEARCH_LENGTH, SORT_LABELS, type DifficultyFilter } from "./params";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -14,17 +15,12 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-    Pagination,
-    PaginationContent,
-    PaginationEllipsis,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
-} from "@/components/ui/pagination";
-import { Recipe } from "@/utils/types";
+import { Ingredient, Recipe } from "@/utils/types";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
+import { IngredientFilter } from "@/components/ingredients/IngredientFilter";
+import { RecipeNameSearch } from "@/components/recipe/RecipeNameSearch";
+import { RecipePagination } from "@/components/recipe/RecipePagination";
+import { usePantry } from "@/components/providers";
 
 interface RecipesDisplayProps {
     recipes: Recipe[];
@@ -33,16 +29,15 @@ interface RecipesDisplayProps {
     totalRecipes: number;
     currentSort: string;
     currentDifficulty: string;
+    /** Ingredients offered in the filter's search box. */
+    filterIngredients: Ingredient[];
+    /** Ingredient ids the current results were filtered by (from ?ing=). */
+    selectedIngredientIds: number[];
+    /** Recipe name search the results were made with (from ?q=). */
+    currentSearch: string;
 }
 
 
-const SORT_LABELS: Record<SortOption, string> = {
-    newest: "Newest First",
-    oldest: "Oldest First",
-    most_ingredients: "Most Ingredients",
-    fewest_ingredients: "Fewest Ingredients",
-    "a-z": "A-Z",
-};
 
 const DIFFICULTY_LABELS: Record<DifficultyFilter, string> = {
     all: "All Difficulties",
@@ -52,15 +47,34 @@ const DIFFICULTY_LABELS: Record<DifficultyFilter, string> = {
 };
 
 export function RecipesDisplay({
-    recipes,
-    currentPage,
-    totalPages,
-    totalRecipes,
-    currentSort,
-    currentDifficulty,
+    recipes, currentPage, totalPages, totalRecipes, currentSort, currentDifficulty, filterIngredients, selectedIngredientIds, currentSearch,
 }: RecipesDisplayProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
+    const { pantry } = usePantry();
+
+    // Navigating inside a transition keeps isPending true until the new results arrive, so the grid can dim
+    const [isPending, startTransition] = useTransition();
+    // The chips update on click; the results (and card highlights) follow when the server responds
+    const [chipIds, setChipIds] = useOptimistic(selectedIngredientIds);
+
+    const pantryIds = useMemo(
+        () => new Set((pantry?.ingredients ?? []).map((ing) => ing.ingredientId)),
+        [pantry],
+    );
+    // Card highlights follow the ids the results were actually filtered by, not the optimistic chips
+    const searchedIds = useMemo(() => new Set(selectedIngredientIds), [selectedIngredientIds]);
+
+    // `during` runs inside the same transition, so an optimistic update lasts until the navigation finishes
+    const navigate = (params: URLSearchParams, { scroll = true, during }: { scroll?: boolean; during?: () => void } = {}) => {
+        // Reset to page 1 when changing filters
+        params.delete("page");
+        const query = params.toString();
+        startTransition(() => {
+            during?.();
+            router.push(query ? `/recipes?${query}` : "/recipes", { scroll });
+        });
+    };
 
     const updateFilter = (key: string, value: string) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -69,10 +83,27 @@ export function RecipesDisplay({
         } else {
             params.set(key, value);
         }
-        // Reset to page 1 when changing filters
-        params.delete("page");
-        router.push(`/recipes?${params.toString()}`);
+        navigate(params);
     };
+
+    const updateIngredients = (ids: number[]) => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (ids.length) params.set("ing", ids.join(","));
+        else params.delete("ing");
+        // The filter sits above the results, so stay put rather than jumping to the top on every pick
+        navigate(params, { scroll: false, during: () => setChipIds(ids) });
+    };
+
+    // useCallback because RecipeNameSearch restarts its typing timer whenever onSearch changes
+    const updateSearch = useCallback((query: string) => {
+        const params = new URLSearchParams(searchParams.toString());
+        if (query) params.set("q", query);
+        else params.delete("q");
+        params.delete("page");
+        const qs = params.toString();
+        // replace, not push: the back button should skip over each step of typing a search
+        startTransition(() => router.replace(qs ? `/recipes?${qs}` : "/recipes", { scroll: false }));
+    }, [router, searchParams]);
 
     const buildPageUrl = (page: number) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -84,29 +115,6 @@ export function RecipesDisplay({
         return `/recipes?${params.toString()}`;
     };
 
-    // Calculate page range for pagination
-    const getPageRange = () => {
-        const range: number[] = [];
-        const maxVisible = 5;
-
-        if (totalPages <= maxVisible) {
-            for (let i = 1; i <= totalPages; i++) {
-                range.push(i);
-            }
-        } else {
-            if (currentPage <= 3) {
-                range.push(1, 2, 3, 4);
-            } else if (currentPage >= totalPages - 2) {
-                range.push(totalPages - 3, totalPages - 2, totalPages - 1, totalPages);
-            } else {
-                range.push(currentPage - 1, currentPage, currentPage + 1);
-            }
-        }
-
-        return range;
-    };
-
-    const pageRange = getPageRange();
 
     return (
         <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
@@ -115,7 +123,8 @@ export function RecipesDisplay({
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold">All Recipes</h1>
                     <p className="text-sm text-muted-foreground">
-                        {totalRecipes} {totalRecipes === 1 ? "recipe" : "recipes"} available
+                        {totalRecipes} {totalRecipes === 1 ? "recipe" : "recipes"}{" "}
+                        {searchedIds.size ? "use your ingredients, most matches first" : currentSearch ? "found" : "available"}
                     </p>
                 </div>
 
@@ -157,76 +166,39 @@ export function RecipesDisplay({
                 </DropdownMenu>
             </div>
 
-            {/* TODO: Add search box to filter recipes by name */}
-
-            {/* Recipe Grid */}
-            {recipes.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-4 py-16">
-                    <p className="text-muted-foreground">No recipes found with current filters.</p>
-                    <Button variant="outline" onClick={() => router.push("/recipes")}>
-                        Clear Filters
-                    </Button>
+            {/* Name search and ingredient filter */}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <RecipeNameSearch query={currentSearch} onSearch={updateSearch} maxLength={MAX_SEARCH_LENGTH} />
+                <div className="flex-1">
+                    <IngredientFilter
+                        ingredients={filterIngredients}
+                        selectedIds={chipIds}
+                        pantryIds={pantryIds}
+                        maxSelected={MAX_FILTER_INGREDIENTS}
+                        onChange={updateIngredients}
+                    />
                 </div>
-            ) : (
-                <div className="grid gap-6 sm:grid-cols-2">
-                    {recipes.map((recipe) => (
-                        <RecipeCard key={recipe.recipeId} recipe={recipe} />
-                    ))}
-                </div>
-            )}
+            </div>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-                <Pagination className="mt-4">
-                    <PaginationContent>
-                        <PaginationItem>
-                            <PaginationPrevious
-                                href={currentPage > 1 ? buildPageUrl(currentPage - 1) : "#"}
-                                aria-disabled={currentPage === 1}
-                                className={currentPage === 1 ? "pointer-events-none opacity-50" : ""}
-                            />
-                        </PaginationItem>
-
-                        {currentPage > 3 && totalPages > 5 && (
-                            <>
-                                <PaginationItem>
-                                    <PaginationLink href={buildPageUrl(1)}>1</PaginationLink>
-                                </PaginationItem>
-                                <PaginationItem>
-                                    <PaginationEllipsis />
-                                </PaginationItem>
-                            </>
-                        )}
-
-                        {pageRange.map((page) => (
-                            <PaginationItem key={page}>
-                                <PaginationLink href={buildPageUrl(page)} isActive={page === currentPage}>
-                                    {page}
-                                </PaginationLink>
-                            </PaginationItem>
+            {/* Recipe Grid: dimmed while new results load */}
+            <div className={cn("flex flex-col gap-6 transition-opacity", isPending && "opacity-60")} aria-busy={isPending}>
+                {recipes.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-4 py-16">
+                        <p className="text-muted-foreground">No recipes found with current filters.</p>
+                        <Button variant="outline" onClick={() => navigate(new URLSearchParams(), { during: () => setChipIds([]) })}>
+                            Clear Filters
+                        </Button>
+                    </div>
+                ) : (
+                    <div className="grid gap-6 sm:grid-cols-2">
+                        {recipes.map((recipe) => (
+                            <RecipeCard key={recipe.recipeId} recipe={recipe} searchedIds={searchedIds} />
                         ))}
+                    </div>
+                )}
 
-                        {currentPage < totalPages - 2 && totalPages > 5 && (
-                            <>
-                                <PaginationItem>
-                                    <PaginationEllipsis />
-                                </PaginationItem>
-                                <PaginationItem>
-                                    <PaginationLink href={buildPageUrl(totalPages)}>{totalPages}</PaginationLink>
-                                </PaginationItem>
-                            </>
-                        )}
-
-                        <PaginationItem>
-                            <PaginationNext
-                                href={currentPage < totalPages ? buildPageUrl(currentPage + 1) : "#"}
-                                aria-disabled={currentPage === totalPages}
-                                className={currentPage === totalPages ? "pointer-events-none opacity-50" : ""}
-                            />
-                        </PaginationItem>
-                    </PaginationContent>
-                </Pagination>
-            )}
+                <RecipePagination currentPage={currentPage} totalPages={totalPages} buildPageUrl={buildPageUrl} />
+            </div>
         </main>
     );
 }

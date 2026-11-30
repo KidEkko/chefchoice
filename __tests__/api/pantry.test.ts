@@ -22,7 +22,9 @@ beforeEach(() => {
 function replaceCall() {
   const calls = sqlMatching(/WITH pantry AS/);
   if (!calls.length) return undefined;
-  const [userId, ids, amounts, units, notes] = calls[0].values;
+  // ids appear twice: the DELETE keeps only rows in the list, then the INSERT upserts the list
+  const [userId, keptIds, ids, amounts, units, notes] = calls[0].values;
+  expect(keptIds).toEqual(ids);
   return { count: calls.length, userId, ids, amounts, units, notes };
 }
 

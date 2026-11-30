@@ -20,7 +20,6 @@ export interface PantryContextType {
 }
 
 interface PantryProviderProps {
-  initialPantry: Pantry | undefined
   children?: ReactNode;
 }
 
@@ -34,8 +33,8 @@ export function usePantry(): PantryContextType {
   return context;
 }
 
-export function PantryProvider({ initialPantry, children }: PantryProviderProps) {
-  const [pantry, setPantry] = useState<Pantry | undefined>(initialPantry);
+export function PantryProvider({ children }: PantryProviderProps) {
+  const [pantry, setPantry] = useState<Pantry | undefined>();
   const { user } = useUser();
 
   // Fetch pantry data when a user logs in (the server reads who they are from the session cookie)

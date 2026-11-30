@@ -1,12 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import type { Pantry, Recipe } from "@/utils/types";
 
 const pantryState: { pantry: Pantry | undefined } = { pantry: undefined };
+const favorites = vi.hoisted(() => ({ ids: new Set<number>(), toggle: (() => {}) as (id: number) => void }));
 
 vi.mock("@/components/providers", () => ({
   usePantry: () => ({ pantry: pantryState.pantry, update: vi.fn() }),
+  useFavorites: () => ({ isFavorite: (id: number) => favorites.ids.has(id), toggle: favorites.toggle }),
 }));
 
 const ingredient = (ingredientId: number, name: string) => ({ ingredientId, name });
@@ -35,6 +38,8 @@ const setPantry = (ids: number[]) => {
 
 beforeEach(() => {
   pantryState.pantry = undefined;
+  favorites.ids = new Set();
+  favorites.toggle = vi.fn();
 });
 
 describe("RecipeCard", () => {
@@ -90,5 +95,61 @@ describe("RecipeCard", () => {
   it("links without a query string when the pantry is empty", () => {
     render(<RecipeCard recipe={makeRecipe()} />);
     expect(screen.getByRole("link")).toHaveAttribute("href", "/recipes/12");
+  });
+
+  describe("with searched ingredients", () => {
+    it("shows searched chips first, all of them, plus a separate searched count", () => {
+      setPantry([1]);
+      render(<RecipeCard recipe={makeRecipe()} searchedIds={new Set([2, 4, 77])} />);
+      // Recipe has tomato (2) and cumin (4) of the 3 searched ids
+      expect(screen.getByText("Uses 2 of 3 searched ingredients")).toBeInTheDocument();
+      const chips = screen.getAllByText(/^(Cumin|Tomato|Egg|Onion)$/).map((el) => el.textContent);
+      expect(chips.slice(0, 2)).toEqual(["Cumin", "Tomato"]);
+    });
+
+    it("doesn't show a searched ingredient twice", () => {
+      setPantry([2]);
+      render(<RecipeCard recipe={makeRecipe()} searchedIds={new Set([2])} />);
+      expect(screen.getAllByText("Tomato")).toHaveLength(1);
+    });
+
+    it("still counts searched ingredients toward the pantry total", () => {
+      setPantry([1, 2]);
+      render(<RecipeCard recipe={makeRecipe()} searchedIds={new Set([2])} />);
+      expect(screen.getByText("2/4")).toBeInTheDocument();
+    });
+
+    it("fills a searched chip only when it's in the pantry", () => {
+      setPantry([2]);
+      render(<RecipeCard recipe={makeRecipe()} searchedIds={new Set([2, 3])} />);
+      expect(screen.getByText("Tomato").className).toContain("bg-chart-2 ");
+      expect(screen.getByText("Onion").className).toContain("border-dashed");
+    });
+
+    it("shows no searched count without a search", () => {
+      render(<RecipeCard recipe={makeRecipe()} />);
+      expect(screen.queryByText(/searched/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe("favorite heart", () => {
+    const heart = () => screen.getByRole("button", { name: "Favorite Shakshuka" });
+
+    it("is unpressed for a recipe that isn't a favorite, and pressed for one that is", () => {
+      const { unmount } = render(<RecipeCard recipe={makeRecipe()} />);
+      expect(heart()).toHaveAttribute("aria-pressed", "false");
+      unmount();
+      favorites.ids = new Set([12]);
+      render(<RecipeCard recipe={makeRecipe()} />);
+      expect(heart()).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("toggles the favorite, and isn't inside the card's link", async () => {
+      render(<RecipeCard recipe={makeRecipe()} />);
+      await userEvent.click(heart());
+      expect(favorites.toggle).toHaveBeenCalledWith(12);
+      // A button inside <a> is invalid HTML and would also follow the link on click
+      expect(heart().closest("a")).toBeNull();
+    });
   });
 });

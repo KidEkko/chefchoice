@@ -11,12 +11,16 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { User } from "@/utils/types"
 import { Paths } from "@/serverConfig";
+import { LogOut } from "@/lib/actions/user";
+
+// Pages that need a login (matches proxy.ts). Logging out on one of these goes home.
+const PROTECTED_PATHS = [Paths.PROFILE, Paths.PANTRY];
 
 
 export interface UserContextType {
   user: User | undefined;
   login: (newUser: User) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 interface UserProviderProps {
@@ -41,8 +45,20 @@ export function UserProvider({ initialUser, children }: UserProviderProps) {
 
   const login = useCallback((newUser: User) => setUser(newUser), []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    try {
+      await LogOut();
+    } catch (error) {
+      // Still clear the user here; the old cookie would log them back in on the next refresh
+      console.error("Failed to end the session:", error);
+    }
     setUser(undefined);
+    if (PROTECTED_PATHS.some((p) => path.startsWith(p))) {
+      router.push(Paths.HOME);
+    } else {
+      // Re-render server components (e.g. a logged-in favorites page) without the session
+      router.refresh();
+    }
   }, [path, router]);
 
   const ctx = useMemo<UserContextType>(

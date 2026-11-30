@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from "react";
 import Image from "next/image";
-import { Clock, ExternalLink, Users } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Clock, ExternalLink, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { NormalString } from "@/utils/constants";
 import { Recipe, Ingredient } from "@/utils/types";
 import { usePantry } from "@/components/providers";
+import { FavoriteButton } from "@/components/recipe/FavoriteButton";
 import { COST_ESTIMATE_NOTE, formatCost, sumCosts } from "@/utils/cost";
 import { formatQuantity } from "@/utils/units";
 
@@ -70,6 +72,8 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
         };
     }, [recipe.ingredients, localHasIngredient]);
 
+    const ownedCount = Object.values(localHasIngredient).filter(Boolean).length;
+
     const toggleIngredient = (ingredientId: number) => {
         setLocalHasIngredient(prev => ({
             ...prev,
@@ -81,9 +85,19 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
 
     return (
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+            <Button variant="ghost" size="sm" asChild className="-ml-2 -mb-3 self-start text-muted-foreground">
+                <Link href="/recipes">
+                    <ArrowLeft aria-hidden />
+                    Back to Recipes
+                </Link>
+            </Button>
+
             {/* Header */}
             <div className="space-y-2">
-                <h1 className="text-3xl font-bold">{recipe.name}</h1>
+                <div className="flex items-start justify-between gap-3">
+                    <h1 className="text-3xl font-bold">{recipe.name}</h1>
+                    <FavoriteButton recipeId={recipe.recipeId} recipeName={recipe.name} size="icon-lg" />
+                </div>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                     <span>By {recipe.createdBy}</span>
                     {totalMinutes > 0 && (
@@ -128,14 +142,15 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                             )}
                         </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">Check off the ingredients you already have.</p>
-                    <p className="text-xs text-muted-foreground">{COST_ESTIMATE_NOTE}</p>
-                    {savedCost > 0 && (
-                        <p className="text-xs text-muted-foreground">
-                            You have {Object.values(localHasIngredient).filter(Boolean).length} ingredients
-                            (saves ~${savedCost.toFixed(2)})
+                    {/* Always shown (even at 0) so checking the first box doesn't push the list down */}
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <p>Check off the ingredients you already have.</p>
+                        <p>
+                            You have {ownedCount} of {recipe.ingredients.length} ingredients
+                            {savedCost > 0 && ` (saves ~$${savedCost.toFixed(2)})`}
                         </p>
-                    )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{COST_ESTIMATE_NOTE}</p>
                 </CardHeader>
                 <CardContent>
                     {/* Two columns on wider screens to cut down on empty space. Each row is a full-width

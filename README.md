@@ -4,7 +4,7 @@
 
 Chef Choice is a recipe recommender. Tell it which ingredients you have on hand (or save them to your pantry once) and it ranks recipes by how much of each one you can already make.
 
-**Live site: [chefchoice.org](https://chefchoice.org)**
+**Live site: [chefchoice.org](https://chefchoice.org)** · New here? Start with the [User Guide](USER_GUIDE.md).
 
 ![Recommended recipes ranked by how many of their ingredients you have](docs/screenshots/home-recommendations.png)
 
@@ -12,7 +12,9 @@ Chef Choice is a recipe recommender. Tell it which ingredients you have on hand 
 
 - **Recipe recommendations.** Select ingredients and get the 10 best-matching recipes, ranked by the share of each recipe's ingredients you have, then by how few you're missing. Each result shows what you have and what you still need.
 - **Pantry.** Save the ingredients you keep at home. They appear at the top of the home page picker so you don't re-select them every time.
-- **Recipe browser.** All recipes with images, paging, sorting (newest, oldest, A–Z, most or fewest ingredients) and a difficulty filter. Each card shows how many of the ingredients are in your pantry.
+- **Recipe browser.** All recipes with images, paging, sorting (newest, oldest, A–Z, most or fewest ingredients), a difficulty filter and search by name. Each card shows how many of the ingredients are in your pantry.
+- **Ingredient filter.** Search for ingredients on the recipe browser to see recipes that use any of them, with recipes using the most of them listed first. Searched ingredients are highlighted on each card, filled in when they're also in your pantry.
+- **Favorites.** Heart any recipe from its card or its page, then find it on the Favorites page (sortable, newest favorite first by default). Without an account, favorites are saved in the browser and move into your account when you sign up or log in.
 - **Recipe pages.** Ingredients with amounts and notes, a checklist for what you already have, step-by-step instructions and a link to the original recipe.
 - **Cost estimates.** Each recipe shows a rough cost at typical US grocery prices, and how much of it you'd still need to buy given what you have. Ingredients carry a typical per-recipe-use cost, so totals aren't scaled by quantity.
 - **Accounts.** Sign up, log in, and update your username, email or password from the profile page.
@@ -80,7 +82,7 @@ npx vercel env pull .env.local
 3. Create the tables, then load the recipe data. Either paste each file into the Neon SQL Editor in this order, or run them with `psql`:
 
    ```bash
-   for f in user ingredient ingredientaliases recipe recipetoingredients pantry pantrytoingredients seed; do
+   for f in user ingredient ingredientaliases recipe recipetoingredients pantry pantrytoingredients favorite seed; do
      psql "$DATABASE_URL" -f "schemas/$f.sql"
    done
    ```

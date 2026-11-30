@@ -116,6 +116,23 @@ describe("user flow", () => {
     expect(pantry?.ingredients.map((i) => i.ingredientId)).toEqual([ingredientIds[0]]);
   });
 
+  // Used to fail with a unique violation: the save deleted and re-inserted kept ingredients in one statement
+  it("updates an ingredient that stays in the pantry, alongside new ones", async () => {
+    const res = await post(updatePantry, { ingredients: [
+      { ingredientId: ingredientIds[0], amount: "5", unit: "cup", note: "updated" },
+      { ingredientId: ingredientIds[1] },
+    ] });
+    expect(res.status).toBe(200);
+    const rows = await sql`SELECT pti.ingredient_id, pti.amount, pti.unit, pti.note FROM pantry_to_ingredients pti
+      JOIN pantries p USING (pantry_id) JOIN users u USING (user_id) WHERE u.email = ${email} ORDER BY pti.ingredient_id`;
+    expect(rows).toEqual([
+      { ingredient_id: ingredientIds[0], amount: "5", unit: "cup", note: "updated" },
+      { ingredient_id: ingredientIds[1], amount: "", unit: null, note: null },
+    ]);
+    // Back to one ingredient for the next test
+    await post(updatePantry, { ingredients: [{ ingredientId: ingredientIds[0] }] });
+  });
+
   it("keeps the pantry when every submitted id is invalid", async () => {
     const res = await post(updatePantry, { ingredients: [{ ingredientId: 2_000_000_000 }] });
     expect(res.status).toBe(400);

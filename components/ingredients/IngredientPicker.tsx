@@ -37,6 +37,9 @@ export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle
     }, [ingredients, pantryIds, query]);
 
     const visibleIds = [...pantry, ...others].map((ing) => ing.ingredientId);
+    // Every pantry ingredient, ignoring the search box, so one click re-selects the whole pantry
+    const allPantryIds = ingredients.filter((ing) => pantryIds.has(ing.ingredientId)).map((ing) => ing.ingredientId);
+    const pantryAllSelected = allPantryIds.every((id) => selectedIds.has(id));
 
     return (
         <Card>
@@ -45,6 +48,11 @@ export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle
                     <CardTitle className="text-lg">What&apos;s in your kitchen?</CardTitle>
                     <Badge variant="secondary" aria-live="polite">{selectedIds.size} selected</Badge>
                     <div className="ml-auto flex gap-2">
+                        {allPantryIds.length > 0 && (
+                            <Button variant="outline" size="sm" onClick={() => onSelectMany(allPantryIds)} disabled={pantryAllSelected}>
+                                Select pantry
+                            </Button>
+                        )}
                         <Button variant="outline" size="sm" onClick={() => onSelectMany(visibleIds)} disabled={!visibleIds.length}>
                             Select all
                         </Button>

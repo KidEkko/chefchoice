@@ -7,9 +7,16 @@ import { Ingredient } from "@/utils/types";
  *
  * Callers must pass ingredients already checked with WithExistingIngredientIds.
  *
- * One SQL statement, so it's atomic: the old items are only removed if the new ones are inserted.
- * (The DELETE and INSERT CTEs both see the table as it was before the statement, so the DELETE
- * removes only the old rows.) An empty list clears the pantry.
+ * One SQL statement, so it's atomic: the old items are only removed if the new ones are saved.
+ * An empty list clears the pantry.
+ *
+ * The DELETE only removes ingredients that aren't in the new list, and the INSERT upserts the rest.
+ * They never touch the same rows, which matters: Postgres doesn't promise which CTE runs first, so
+ * "delete everything, insert again" would collide with UNIQUE (pantry_id, ingredient_id) whenever a
+ * kept ingredient was inserted before its old row was deleted.
+ *
+ * Callers pass each ingredient once (WithExistingIngredientIds drops repeats); ON CONFLICT DO UPDATE
+ * fails if one statement updates the same row twice.
  *
  * Rows are passed as one typed array per column and turned back into rows with unnest, so each
  * column's type is an explicit cast rather than a shape described inside a JSON string.
@@ -27,14 +34,17 @@ export async function ReplacePantryIngredients(userId: number, ingredients: Ingr
       ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
       RETURNING pantry_id
     ),
-    cleared AS (
-      DELETE FROM pantry_to_ingredients WHERE pantry_id = (SELECT pantry_id FROM pantry)
+    removed AS (
+      DELETE FROM pantry_to_ingredients
+      WHERE pantry_id = (SELECT pantry_id FROM pantry) AND ingredient_id <> ALL(${ids}::int[])
     ),
-    inserted AS (
+    saved AS (
       INSERT INTO pantry_to_ingredients (pantry_id, ingredient_id, amount, unit, note)
       SELECT (SELECT pantry_id FROM pantry), x.ingredient_id, x.amount, x.unit, x.note
       FROM unnest(${ids}::int[], ${amounts}::text[], ${units}::text[], ${notes}::text[])
         AS x(ingredient_id, amount, unit, note)
+      ON CONFLICT (pantry_id, ingredient_id)
+      DO UPDATE SET amount = EXCLUDED.amount, unit = EXCLUDED.unit, note = EXCLUDED.note
     )
     SELECT pantry_id FROM pantry
   `) as { pantry_id: number }[];

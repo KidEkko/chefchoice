@@ -27,6 +27,33 @@ export async function GetIngredients(): Promise<Ingredient[]> {
 }
 
 /**
+ * Ingredients used by at least one live recipe: the suggestions for the /recipes ingredient filter.
+ * Ingredients that only exist in someone's pantry are left out, since picking one could never match.
+ * Cached like GetIngredients, so an ingredient from a newly added recipe can take a few hours to appear.
+ */
+export async function GetRecipeIngredients(): Promise<Ingredient[]> {
+  'use cache'
+  cacheLife('hours')
+
+  try {
+    const query = (await sql`
+      SELECT i.ingredient_id, i.name, i.cost::float8 AS cost, i.base_unit
+      FROM ingredients i
+      WHERE EXISTS (
+        SELECT 1 FROM recipe_to_ingredients rti
+        JOIN recipes r USING (recipe_id)
+        WHERE rti.ingredient_id = i.ingredient_id AND NOT r.is_deleted
+      )
+      ORDER BY i.name ASC
+    `) as IngredientRow[];
+    return IngredientRowsToIngredient(query);
+  } catch (error) {
+    console.error("Failed to fetch recipe ingredients:", error);
+    return [];
+  }
+}
+
+/**
  * For callers that pick from the existing ingredient list (the pantry editor): keeps only entries whose
  * ingredientId exists, fills in the stored name, and drops repeated ids (keeping the first).
  * Never inserts, so a request can't add new ingredients this way. Free-text names go through

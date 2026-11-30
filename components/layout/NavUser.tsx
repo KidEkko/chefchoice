@@ -12,11 +12,7 @@ import {
   User,
 } from "lucide-react"
 
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -114,17 +110,18 @@ export function NavUser() {
 }
 
 /**
- * Avatar Display for a user
- * Will only show a basic link to the login page if the user is not logged in
+ * The user's initial in a badge, then their username and email. Users can't upload a picture,
+ * so there's no image: the old one always failed and fell back to a hard-coded "AN".
  */
 export function UserAvatarDisplay() { 
   const { user } = useUser();
 
   return (
     <>
-        <Avatar className="h-8 w-8 rounded-lg">
-          <AvatarImage src={user?.avatar} alt={user?.username} />
-          <AvatarFallback className="rounded-lg">AN</AvatarFallback>
+        <Avatar className="h-8 w-8 rounded-lg" aria-hidden>
+          <AvatarFallback className="rounded-lg bg-primary font-semibold text-primary-foreground">
+            {user?.username?.[0]?.toUpperCase() ?? "?"}
+          </AvatarFallback>
         </Avatar>
         <div className="grid flex-1 text-left text-sm leading-tight">
           <span className="truncate font-medium">{user?.username}</span>

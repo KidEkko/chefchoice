@@ -82,6 +82,106 @@ describe("/recipes page queries", () => {
   });
 });
 
+describe("/recipes name search", () => {
+  it("finds names containing the text, ignoring case", async () => {
+    const [{ name }] = await sql`SELECT name FROM recipes WHERE NOT is_deleted ORDER BY recipe_id LIMIT 1`;
+    const word = (name as string).split(" ")[0];
+    const props = await loadPage({ q: word.toUpperCase() });
+    const [{ count }] = await sql`
+      SELECT count(*)::int AS count FROM recipes WHERE NOT is_deleted AND name ILIKE ${"%" + word + "%"}`;
+    expect(props.totalRecipes).toBe(count);
+    expect(props.recipes.some((r) => r.name === name)).toBe(true);
+    expect(props.recipes.every((r) => r.name.toLowerCase().includes(word.toLowerCase()))).toBe(true);
+  });
+
+  it("treats % and _ as plain characters, not wildcards", async () => {
+    // Unescaped, "%" would match every recipe
+    for (const q of ["%", "_", "\\"]) expect((await loadPage({ q })).totalRecipes).toBe(0);
+  });
+
+  it("combines with the ingredient filter", async () => {
+    const [{ recipe_id, name, ingredient_id }] = await sql`
+      SELECT r.recipe_id, r.name, rti.ingredient_id FROM recipes r
+      JOIN recipe_to_ingredients rti USING (recipe_id) WHERE NOT r.is_deleted ORDER BY r.recipe_id LIMIT 1`;
+    const props = await loadPage({ q: name, ing: String(ingredient_id) });
+    expect(props.recipes.map((r) => r.recipeId)).toContain(recipe_id);
+    expect(props.recipes.every((r) => r.name.toLowerCase().includes((name as string).toLowerCase()))).toBe(true);
+  });
+});
+
+describe("/recipes ingredient filter", () => {
+  // The pair of ingredients that share the most recipes, so results include recipes with both (2 matches)
+  // and plenty with only one to rank below them
+  async function pickIngredients(): Promise<number[]> {
+    const rows = await sql`
+      WITH pairs AS (
+        SELECT a.ingredient_id AS a, b.ingredient_id AS b, count(*) AS n
+        FROM recipe_to_ingredients a JOIN recipe_to_ingredients b
+          ON a.recipe_id = b.recipe_id AND a.ingredient_id < b.ingredient_id
+        GROUP BY 1, 2 ORDER BY n DESC LIMIT 1
+      )
+      SELECT a, b FROM pairs`;
+    return [rows[0].a, rows[0].b];
+  }
+
+  const matches = (recipe: Recipe, ids: number[]) =>
+    new Set(recipe.ingredients.filter((i) => ids.includes(i.ingredientId)).map((i) => i.ingredientId)).size;
+
+  it("keeps recipes using ANY chosen ingredient, with a total that matches", async () => {
+    const ids = await pickIngredients();
+    const props = await loadPage({ ing: ids.join(",") });
+    const [{ count }] = await sql`
+      SELECT count(DISTINCT r.recipe_id)::int AS count FROM recipes r
+      JOIN recipe_to_ingredients rti USING (recipe_id)
+      WHERE NOT r.is_deleted AND rti.ingredient_id = ANY(${ids}::int[])`;
+    expect(props.totalRecipes).toBe(count);
+    expect(props.recipes.length).toBeGreaterThan(0);
+    expect(props.recipes.every((r) => matches(r, ids) > 0)).toBe(true);
+  });
+
+  it("ranks recipes with more matching ingredients first, across every page", async () => {
+    const ids = await pickIngredients();
+    const first = await loadPage({ ing: ids.join(",") });
+    const pages = await Promise.all(
+      Array.from({ length: first.totalPages }, (_, i) => loadPage({ ing: ids.join(","), page: String(i + 1) })),
+    );
+    const all = pages.flatMap((p) => p.recipes);
+    // Each recipe shows up once, and match counts never go up from one recipe to the next
+    expect(new Set(all.map((r) => r.recipeId)).size).toBe(first.totalRecipes);
+    const counts = all.map((r) => matches(r, ids));
+    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+    expect(counts[0]).toBe(2);
+  });
+
+  it("uses the chosen sort to break ties between equal match counts", async () => {
+    const ids = await pickIngredients();
+    const props = await loadPage({ ing: ids.join(","), sort: "a-z" });
+    const top = props.recipes.filter((r) => matches(r, ids) === 2).map((r) => r.name);
+    expect(top).toEqual([...top].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+  });
+
+  it("combines with the difficulty filter", async () => {
+    const ids = await pickIngredients();
+    const props = await loadPage({ ing: ids.join(","), difficulty: "easy" });
+    expect(props.recipes.every((r) => r.difficulty === "easy" && matches(r, ids) > 0)).toBe(true);
+  });
+
+  it("returns nothing for an id no recipe uses, and ignores junk ids", async () => {
+    expect((await loadPage({ ing: "2000000000" })).totalRecipes).toBe(0);
+    const [{ count }] = await sql`SELECT count(*)::int AS count FROM recipes WHERE NOT is_deleted`;
+    expect((await loadPage({ ing: "abc,-1;DROP TABLE recipes" })).totalRecipes).toBe(count);
+  });
+
+  it("offers only ingredients that some recipe uses", async () => {
+    const { GetRecipeIngredients } = await import("@/utils/queries/ingredient");
+    const offered = await GetRecipeIngredients();
+    const [{ count }] = await sql`
+      SELECT count(DISTINCT rti.ingredient_id)::int AS count FROM recipe_to_ingredients rti
+      JOIN recipes r USING (recipe_id) WHERE NOT r.is_deleted`;
+    expect(offered).toHaveLength(count);
+  });
+});
+
 describe("POST /api/recommendRecipes", () => {
   const post = async (ids: unknown) => {
     const res = await recommend(new Request("http://localhost/api/recommendRecipes", { method: "POST", body: JSON.stringify(ids) }));

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/Sidebar";
-import { UserProvider, PantryProvider } from "@/components/providers";
+import { UserProvider, PantryProvider, FavoritesProvider } from "@/components/providers";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Header } from "@/components/layout/Header";
 import { GetUserWithToken } from "@/lib/actions";
@@ -58,14 +58,16 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }
           <TooltipProvider>
             <UserProvider initialUser={user}>
-              <PantryProvider initialPantry={undefined}>
-                <SidebarProvider>
-                  <AppSidebar />
-                  <SidebarInset>
-                    <Header />
-                    {children}
-                  </SidebarInset>
-                </SidebarProvider>
+              <PantryProvider>
+                <FavoritesProvider>
+                  <SidebarProvider>
+                    <AppSidebar />
+                    <SidebarInset>
+                      <Header />
+                      {children}
+                    </SidebarInset>
+                  </SidebarProvider>
+                </FavoritesProvider>
               </PantryProvider>
             </UserProvider>
           </TooltipProvider>

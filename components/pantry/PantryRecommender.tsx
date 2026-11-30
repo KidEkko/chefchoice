@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import { RecommendedRecipeCard } from "@/components/recipe/RecommendedRecipeCard";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton"; 
-import { Ingredient, Recipe } from "@/utils/types";
+import { Ingredient, Pantry, Recipe } from "@/utils/types";
 import { usePantry } from "../providers";
 import { RecommendRecipes } from "@/utils/api/endpoints";
 import { IngredientPicker } from "../ingredients/IngredientPicker";
@@ -26,6 +26,14 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
     // Derived from the pantry on every change: the pantry is fetched client-side after mount,
     // so a one-time snapshot here would always be empty on a full page load
     const pantrySet = useMemo(() => new Set(pantry?.ingredients.map(ing => ing.ingredientId)), [pantry]);
+
+    // Pre-select the pantry once it arrives (it loads after mount), keeping anything already picked.
+    // Done during render instead of in an effect so the boxes are checked on the same paint the pantry appears.
+    const [preselectedFrom, setPreselectedFrom] = useState<Pantry | undefined>();
+    if (pantry && pantry !== preselectedFrom) {
+        setPreselectedFrom(pantry);
+        setSelectedIds((prev) => new Set([...prev, ...pantry.ingredients.map((ing) => ing.ingredientId)]));
+    }
 
     // Toggle function to update the selection state of individual checkboxes
     const toggle = useCallback((id: number, selected: boolean) => {
@@ -86,9 +94,9 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
             <section aria-live="polite" className="flex flex-col gap-3">
                 {status !== "idle" && (
                     <div className="flex flex-wrap items-baseline gap-2">
-                        <h2 className="text-lg font-semibold">Recommended recipes</h2>
+                        <h2 className="text-lg font-semibold">Recommended Recipes</h2>
                         {status === "done" && recipes.length > 0 && (
-                            <span className="ml-auto text-sm text-muted-foreground">Sorted by best match</span>
+                            <span className="ml-auto text-sm text-muted-foreground">Sorted by Best Match</span>
                         )}
                     </div>
                 )}

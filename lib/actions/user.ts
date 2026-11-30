@@ -1,6 +1,6 @@
 "use server"
 
-import { createLocalSession, verifySession } from "@/lib/session";
+import { createLocalSession, deleteSession, verifySession } from "@/lib/session";
 import { User } from "@/utils/types";
 
 /**
@@ -16,4 +16,12 @@ export async function GetUserWithToken(): Promise<User | undefined> {
   }
 
   return session;
+}
+
+/**
+ * Logs out by deleting the session cookie. The cookie is httpOnly, so only the server can remove it:
+ * clearing the user in the browser alone would leave the session valid, and a refresh would log back in.
+ */
+export async function LogOut(): Promise<void> {
+  await deleteSession();
 }
