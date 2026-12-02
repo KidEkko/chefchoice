@@ -107,7 +107,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                     )}
                     {recipe.servings && (
                         <span className="inline-flex items-center gap-1.5">
-                            <Users className="size-4" aria-hidden /> {recipe.servings} servings
+                            <Users className="size-4" aria-hidden /> {recipe.servings} Servings
                         </span>
                     )}
                     {recipe.difficulty && <Badge variant="secondary">{NormalString(recipe.difficulty)}</Badge>}
@@ -146,8 +146,8 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
                         <p>Check off the ingredients you already have.</p>
                         <p>
-                            You have {ownedCount} of {recipe.ingredients.length} ingredients
-                            {savedCost > 0 && ` (saves ~$${savedCost.toFixed(2)})`}
+                            You Have {ownedCount} of {recipe.ingredients.length} Ingredients
+                            {savedCost > 0 && ` (Saves ~$${savedCost.toFixed(2)})`}
                         </p>
                     </div>
                     <p className="text-xs text-muted-foreground">{COST_ESTIMATE_NOTE}</p>

@@ -80,7 +80,7 @@ export function SignupForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
+        <CardTitle>Create an Account</CardTitle>
         <CardDescription>
           Enter your information below to create your account
         </CardDescription>
@@ -142,12 +142,12 @@ export function SignupForm() {
             <FieldGroup>
               <Field>
                 <Button type="submit" disabled={loading}>
-                  {loading ? "Creating account..." : "Create Account"}
+                  {loading ? "Creating Account..." : "Create Account"}
                 </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account?{" "}
                   <Link href="/login" className="underline underline-offset-4">
-                    Sign in
+                    Sign In
                   </Link>
                 </FieldDescription>
               </Field>

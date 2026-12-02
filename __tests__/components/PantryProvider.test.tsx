@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { PantryProvider, usePantry } from "@/components/providers/pantry";
 import { GUEST_PANTRY_KEY } from "@/utils/guestPantry";
 import type { Ingredient, User } from "@/utils/types";
@@ -14,17 +15,30 @@ vi.mock("@/utils/api/endpoints", () => ({ UpdatePantry }));
 
 const user: User = { id: 1, username: "chef", email: "c@example.com" };
 const egg: Ingredient = { ingredientId: 2, name: "egg", amount: 6 };
-let api: ReturnType<typeof usePantry>;
+// What the "save" button saves, and the results it got back (set and read by the tests)
+const saving = { next: [] as Ingredient[], results: [] as Promise<unknown>[] };
 
-// Lists the pantry's ingredient names and exposes the context for the test to call save
+// Lists the pantry's ingredient names, with a button that saves saving.next
 function Probe() {
-  api = usePantry();
+  const { pantry, isGuest, save } = usePantry();
   return (
     <div>
-      <span data-testid="names">{api.pantry ? api.pantry.ingredients.map((i) => i.name).join(",") || "empty" : "none"}</span>
-      <span data-testid="mode">{api.isGuest ? "guest" : "account"}</span>
+      <span data-testid="names">{pantry ? pantry.ingredients.map((i) => i.name).join(",") || "empty" : "none"}</span>
+      <span data-testid="mode">{isGuest ? "guest" : "account"}</span>
+      <button onClick={() => saving.results.push(save(saving.next))}>save</button>
     </div>
   );
+}
+
+/** Clicks save with these ingredients and returns what save resolved to */
+async function saveVia(ingredients: Ingredient[]) {
+  saving.next = ingredients;
+  await userEvent.click(screen.getByText("save"));
+  let result;
+  await act(async () => {
+    result = await saving.results.at(-1);
+  });
+  return result;
 }
 
 const renderProbe = () => render(<PantryProvider><Probe /></PantryProvider>);
@@ -46,10 +60,7 @@ describe("PantryProvider as a guest", () => {
     expect(names()).toBe("egg");
     expect(screen.getByTestId("mode").textContent).toBe("guest");
 
-    let result;
-    await act(async () => {
-      result = await api.save([egg, { ingredientId: 3, name: "milk", amount: 1 }]);
-    });
+    const result = await saveVia([egg, { ingredientId: 3, name: "milk", amount: 1 }]);
     expect(result).toMatchObject({ ok: true });
     expect(names()).toBe("egg,milk");
     expect(stored().map((i: Ingredient) => i.ingredientId)).toEqual([2, 3]);
@@ -90,9 +101,7 @@ describe("PantryProvider when logged in", () => {
     UpdatePantry.mockResolvedValue({ ok: true, data: { ingredients: [egg] } });
     renderProbe();
     await waitFor(() => expect(names()).toBe("flour"));
-    await act(async () => {
-      await api.save([egg]);
-    });
+    await saveVia([egg]);
     expect(UpdatePantry).toHaveBeenCalledWith({ ingredients: [egg] });
     expect(names()).toBe("egg");
     expect(localStorage.getItem(GUEST_PANTRY_KEY)).toBeNull();

@@ -88,7 +88,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
                     aria-controls={listId}
                     aria-autocomplete="list"
                     aria-activedescendant={showList && suggestions[active] ? `${listId}-${active}` : undefined}
-                    placeholder={full ? `Up to ${maxSelected} ingredients` : "Filter by ingredient…"}
+                    placeholder={full ? `Up to ${maxSelected} Ingredients` : "Filter by Ingredient…"}
                     disabled={full}
                     className={cn("pl-8", RAISED_SURFACE)}
                     value={query}
@@ -127,7 +127,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
                                 >
                                     {NormalString(ing.name)}
                                     {pantryIds.has(ing.ingredientId) && (
-                                        <span className="text-xs text-muted-foreground">In pantry</span>
+                                        <span className="text-xs text-muted-foreground">In Pantry</span>
                                     )}
                                 </li>
                             ))
@@ -153,7 +153,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
                     ))}
                     {selected.length > 1 && (
                         <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => onChange([])}>
-                            Clear all
+                            Clear All
                         </Button>
                     )}
                 </div>

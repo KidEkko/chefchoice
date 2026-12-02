@@ -127,7 +127,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
           {success && (
             <Alert className="border-primary/40 bg-primary/10">
               <CheckCircle2 className="size-4 text-primary" />
-              <AlertDescription className="font-medium text-foreground">Profile updated successfully!</AlertDescription>
+              <AlertDescription className="font-medium text-foreground">Profile Updated Successfully!</AlertDescription>
             </Alert>
           )}
 
@@ -198,7 +198,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
           {passwordSuccess && (
             <Alert className="border-primary/40 bg-primary/10">
               <CheckCircle2 className="size-4 text-primary" />
-              <AlertDescription className="font-medium text-foreground">Password updated successfully!</AlertDescription>
+              <AlertDescription className="font-medium text-foreground">Password Updated Successfully!</AlertDescription>
             </Alert>
           )}
 

@@ -29,7 +29,7 @@ export function FavoriteButton({ recipeId, recipeName, className, size = "icon" 
             size={size}
             aria-label={`Favorite ${recipeName}`}
             aria-pressed={on}
-            title={on ? "Remove from favorites" : "Add to favorites"}
+            title={on ? "Remove from Favorites" : "Add to Favorites"}
             onClick={() => toggle(recipeId)}
             className={cn("shrink-0 rounded-full text-muted-foreground hover:text-rose-500", on && "text-rose-500", className)}
         >

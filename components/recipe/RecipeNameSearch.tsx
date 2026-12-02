@@ -53,7 +53,7 @@ export function RecipeNameSearch({ query, onSearch, maxLength }: RecipeNameSearc
             <Input
                 type="search"
                 aria-label="Search recipes by name"
-                placeholder="Search recipes…"
+                placeholder="Search Recipes…"
                 className={cn("pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden", RAISED_SURFACE)}
                 maxLength={maxLength}
                 value={value}

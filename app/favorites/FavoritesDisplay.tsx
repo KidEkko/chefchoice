@@ -67,7 +67,7 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold">Your Favorites</h1>
                     <p className="text-sm text-muted-foreground">
-                        {loading ? "Loading…" : `${totalRecipes} ${totalRecipes === 1 ? "recipe" : "recipes"} saved`}
+                        {loading ? "Loading…" : `${totalRecipes} ${totalRecipes === 1 ? "Recipe" : "Recipes"} Saved`}
                     </p>
                 </div>
 
@@ -115,11 +115,11 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
                         <Heart className="size-10 text-muted-foreground/50" aria-hidden />
                         <div className="space-y-1">
-                            <p className="font-medium">No favorites yet</p>
+                            <p className="font-medium">No Favorites Yet</p>
                             <p className="text-sm text-muted-foreground">Tap the heart on any recipe to save it here.</p>
                         </div>
                         <Button variant="outline" asChild>
-                            <Link href="/recipes">Browse recipes</Link>
+                            <Link href="/recipes">Browse Recipes</Link>
                         </Button>
                     </div>
                 ) : (

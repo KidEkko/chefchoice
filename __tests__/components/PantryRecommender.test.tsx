@@ -19,12 +19,12 @@ describe("PantryRecommender", () => {
   it("shows the pantry section once the pantry loads after mount", () => {
     state.pantry = undefined;
     const { rerender } = render(<PantryRecommender ingredients={ingredients} />);
-    expect(screen.queryByRole("region", { name: "Your pantry" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Your Pantry" })).not.toBeInTheDocument();
 
     state.pantry = { ingredients: [{ ingredientId: 2, name: "egg" }] } as Pantry;
     rerender(<PantryRecommender ingredients={ingredients} />);
 
-    const section = screen.getByRole("region", { name: "Your pantry" });
+    const section = screen.getByRole("region", { name: "Your Pantry" });
     expect(section).toHaveTextContent(/egg/i);
     expect(section).not.toHaveTextContent(/flour/i);
   });
@@ -40,7 +40,7 @@ describe("PantryRecommender", () => {
     rerender(<PantryRecommender ingredients={ingredients} />);
     expect(checkbox(/egg/i)).toBeChecked();
     expect(checkbox(/flour/i)).not.toBeChecked();
-    expect(screen.getByRole("button", { name: /Find recipes \(1 selected\)/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Find Recipes \(1 Selected\)/ })).toBeEnabled();
   });
 
   it("keeps what was picked before the pantry arrived", async () => {
@@ -60,16 +60,16 @@ describe("PantryRecommender", () => {
     await userEvent.click(checkbox(/flour/i));
 
     // Pantry is pre-selected, so the button offers to deselect it, leaving other picks alone
-    await userEvent.click(screen.getByRole("button", { name: "Deselect pantry" }));
+    await userEvent.click(screen.getByRole("button", { name: "Deselect Pantry" }));
     expect(checkbox(/egg/i)).not.toBeChecked();
     expect(checkbox(/flour/i)).toBeChecked();
 
     const search = screen.getByRole("searchbox", { name: "Search ingredients" });
     await userEvent.type(search, "flour");
-    await userEvent.click(screen.getByRole("button", { name: "Select pantry" }));
+    await userEvent.click(screen.getByRole("button", { name: "Select Pantry" }));
     await userEvent.clear(search);
     expect(checkbox(/egg/i)).toBeChecked();
-    expect(screen.getByRole("button", { name: "Deselect pantry" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Deselect Pantry" })).toBeInTheDocument();
   });
 
   it("can search with nothing selected, and says the newest recipes will be shown", async () => {
@@ -77,7 +77,7 @@ describe("PantryRecommender", () => {
     const { RecommendRecipes } = await import("@/utils/api/endpoints");
     vi.mocked(RecommendRecipes).mockResolvedValue({ ok: true, data: [] } as never);
     render(<PantryRecommender ingredients={ingredients} />);
-    const button = screen.getByRole("button", { name: "Let's find something good" });
+    const button = screen.getByRole("button", { name: "Let's Find Something Good" });
     expect(button).toBeEnabled();
     expect(screen.getByText(/show you our newest recipes/)).toBeInTheDocument();
     await userEvent.click(button);
@@ -88,6 +88,6 @@ describe("PantryRecommender", () => {
   it("hides the pantry button for users without a pantry", () => {
     state.pantry = undefined;
     render(<PantryRecommender ingredients={ingredients} />);
-    expect(screen.queryByRole("button", { name: "Select pantry" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Select Pantry" })).not.toBeInTheDocument();
   });
 });

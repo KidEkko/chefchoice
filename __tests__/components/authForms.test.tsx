@@ -27,7 +27,7 @@ describe("LoginForm", () => {
     render(<LoginForm />);
     await ui.type(screen.getByLabelText("Email"), "chef@example.com");
     await ui.type(screen.getByLabelText("Password"), "password123");
-    await ui.click(screen.getByRole("button", { name: "Login" }));
+    await ui.click(screen.getByRole("button", { name: "Log In" }));
   }
 
   it("logs in and goes home on success", async () => {
@@ -44,7 +44,7 @@ describe("LoginForm", () => {
     expect(await screen.findByText("Incorrect email/password")).toBeInTheDocument();
     expect(mocks.login).not.toHaveBeenCalled();
     expect(mocks.push).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Login" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Log In" })).toBeEnabled();
   });
 });
 

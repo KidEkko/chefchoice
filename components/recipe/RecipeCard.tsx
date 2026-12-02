@@ -129,7 +129,7 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
                     {searchedIds.size > 0 && (
                         <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                             <Search className="size-3 text-chart-2" aria-hidden />
-                            Uses {searched.length} of {searchedIds.size} searched {searchedIds.size === 1 ? "ingredient" : "ingredients"}
+                            Uses {searched.length} of {searchedIds.size} Searched {searchedIds.size === 1 ? "Ingredient" : "Ingredients"}
                         </p>
                     )}
                 </CardHeader>
@@ -154,7 +154,7 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
                         ))}
                         {have.length > 4 && (
                             <Badge variant="secondary" className="text-xs">
-                                +{have.length - 4} more
+                                +{have.length - 4} More
                             </Badge>
                         )}
                         {need.slice(0, 3).map((ing) => (
@@ -164,7 +164,7 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
                         ))}
                         {need.length > 3 && (
                             <Badge variant="outline" className="text-xs border-dashed">
-                                +{need.length - 3} more
+                                +{need.length - 3} More
                             </Badge>
                         )}
                     </div>

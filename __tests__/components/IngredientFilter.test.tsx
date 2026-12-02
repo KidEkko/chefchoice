@@ -36,7 +36,7 @@ describe("IngredientFilter", () => {
   it("marks suggestions that are in the pantry", async () => {
     render(<Harness />);
     await userEvent.type(box(), "tom");
-    expect(options()).toEqual(["TomatoIn pantry"]);
+    expect(options()).toEqual(["TomatoIn Pantry"]);
   });
 
   it("adds a suggestion on click, clears the box, and stops suggesting it", async () => {
@@ -70,21 +70,21 @@ describe("IngredientFilter", () => {
     render(<Harness initial={[1, 4]} onChange={onChange} />);
     await userEvent.click(screen.getByRole("button", { name: "Remove egg" }));
     expect(onChange).toHaveBeenLastCalledWith([4]);
-    // Only one chip left, so no "Clear all"
-    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+    // Only one chip left, so no "Clear All"
+    expect(screen.queryByRole("button", { name: "Clear All" })).not.toBeInTheDocument();
   });
 
   it("clears every chip", async () => {
     const onChange = vi.fn();
     render(<Harness initial={[1, 4]} onChange={onChange} />);
-    await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    await userEvent.click(screen.getByRole("button", { name: "Clear All" }));
     expect(onChange).toHaveBeenLastCalledWith([]);
   });
 
   it("disables the box once the limit is reached", () => {
     render(<Harness initial={[1, 2]} max={2} />);
     expect(box()).toBeDisabled();
-    expect(box()).toHaveAttribute("placeholder", "Up to 2 ingredients");
+    expect(box()).toHaveAttribute("placeholder", "Up to 2 Ingredients");
   });
 
   it("fills the chip for a pantry ingredient and dashes the others", () => {

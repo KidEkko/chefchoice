@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 
 const row = (name: string) => screen.getByText(name).closest("li")!;
-const save = () => userEvent.click(screen.getByRole("button", { name: "Save pantry" }));
+const save = () => userEvent.click(screen.getByRole("button", { name: "Save Pantry" }));
 
 describe("PantryEditor", () => {
   it("keeps a removed ingredient on screen, crossed out, until the pantry is saved", async () => {
@@ -34,13 +34,15 @@ describe("PantryEditor", () => {
     await userEvent.click(screen.getByRole("button", { name: "Remove Egg" }));
 
     expect(screen.getByText("Egg")).toHaveClass("line-through");
-    expect(within(row("Egg")).getByText("Removed · save to confirm")).toBeInTheDocument();
+    expect(within(row("Egg")).getByText("Removed · Save to Confirm")).toBeInTheDocument();
     expect(within(row("Egg")).getByRole("spinbutton", { name: "Egg amount" })).toBeDisabled();
-    expect(screen.getByText(/1 to remove when you save/)).toBeInTheDocument();
+    expect(screen.getByText(/1 to Remove When You Save/)).toBeInTheDocument();
+    expect(screen.getByText(/Unsaved Changes/)).toBeInTheDocument();
     expect(UpdatePantry).not.toHaveBeenCalled();
 
     await save();
     expect(UpdatePantry).toHaveBeenCalledWith([expect.objectContaining({ ingredientId: 1 })]);
+    expect(await screen.findByText("Pantry Saved!")).toBeInTheDocument();
   });
 
   it("undoes a removal", async () => {
@@ -55,8 +57,8 @@ describe("PantryEditor", () => {
   it("Discard changes brings removed ingredients back", async () => {
     render(<PantryEditor ingredients={ingredients} />);
     await userEvent.click(screen.getByRole("button", { name: "Remove Egg" }));
-    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
-    expect(screen.queryByText("Removed · save to confirm")).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Discard Changes" }));
+    expect(screen.queryByText("Removed · Save to Confirm")).not.toBeInTheDocument();
   });
 
   it("asks before saving with every ingredient removed", async () => {

@@ -65,9 +65,9 @@ export function LoginForm({ className }: LoginFormProps) {
     <div className={cn("flex flex-col gap-6", className)}>
       <Card>
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
+          <CardTitle>Log In to Your Account</CardTitle>
           <CardDescription>
-            Enter your email below to login to your account
+            Enter your email below to log in to your account
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -99,12 +99,12 @@ export function LoginForm({ className }: LoginFormProps) {
               </Field>
               <Field>
                 <Button type="submit" disabled={loading}>
-                  {loading ? "Logging in..." : "Login"}
+                  {loading ? "Logging In..." : "Log In"}
                 </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
                   <Link href="/signup" className="underline underline-offset-4">
-                    Sign up
+                    Sign Up
                   </Link>
                 </FieldDescription>
               </Field>

@@ -102,10 +102,10 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
                 <Button size="lg" className="w-full" onClick={findRecipes} disabled={loading}>
                     {loading && <Loader2 className="animate-spin" aria-hidden />}
                     {loading
-                        ? "Finding recipes..."
+                        ? "Finding Recipes..."
                         : selectedIds.size
-                            ? `Find recipes (${selectedIds.size} selected)`
-                            : "Let's find something good"}
+                            ? `Find Recipes (${selectedIds.size} Selected)`
+                            : "Let's Find Something Good"}
                 </Button>
                 {selectedIds.size === 0 && (
                     <p className="text-center text-sm text-muted-foreground">
@@ -120,7 +120,7 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
                         <h2 className="text-lg font-semibold">{showingNewest ? "Newest Recipes" : "Recommended Recipes"}</h2>
                         {status === "done" && recipes.length > 0 && (
                             <span className="ml-auto text-sm text-muted-foreground">
-                                {showingNewest ? "Pick ingredients for personalized matches" : "Sorted by Best Match"}
+                                {showingNewest ? "Pick Ingredients for Personalized Matches" : "Sorted by Best Match"}
                             </span>
                         )}
                     </div>

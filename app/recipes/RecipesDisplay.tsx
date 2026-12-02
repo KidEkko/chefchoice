@@ -124,8 +124,8 @@ export function RecipesDisplay({
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold">All Recipes</h1>
                     <p className="text-sm text-muted-foreground">
-                        {totalRecipes} {totalRecipes === 1 ? "recipe" : "recipes"}{" "}
-                        {searchedIds.size ? "use your ingredients, most matches first" : currentSearch ? "found" : "available"}
+                        {totalRecipes} {totalRecipes === 1 ? "Recipe" : "Recipes"}{" "}
+                        {searchedIds.size ? "Use Your Ingredients, Most Matches First" : currentSearch ? "Found" : "Available"}
                     </p>
                 </div>
 
