@@ -18,11 +18,13 @@ interface IngredientPickerProps {
     onToggle: (id: number, selected: boolean) => void;
     /** Select every ingredient in the list that is currently visible (respects the search box). */
     onSelectMany: (ids: number[]) => void;
+    /** Deselect the given ingredients (used to deselect the whole pantry). */
+    onDeselectMany: (ids: number[]) => void;
     onClear: () => void;
 }
 
 // Fully controlled: the parent owns the selection so the recommend button and results can use it.
-export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle, onSelectMany, onClear }: IngredientPickerProps) {
+export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle, onSelectMany, onDeselectMany, onClear }: IngredientPickerProps) {
     const [query, setQuery] = useState("");
 
     const { pantry, others } = useMemo(() => {
@@ -45,16 +47,21 @@ export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle
         <Card>
             <CardHeader>
                 <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-lg">What&apos;s in your kitchen?</CardTitle>
-                    <Badge variant="secondary" aria-live="polite">{selectedIds.size} selected</Badge>
+                    <CardTitle className="text-lg">What&apos;s in Your Kitchen?</CardTitle>
+                    <Badge variant="secondary" aria-live="polite">{selectedIds.size} Selected</Badge>
                     <div className="ml-auto flex gap-2">
+                        {/* One button that flips: selects the pantry, or deselects it once it's all selected */}
                         {allPantryIds.length > 0 && (
-                            <Button variant="outline" size="sm" onClick={() => onSelectMany(allPantryIds)} disabled={pantryAllSelected}>
-                                Select pantry
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => (pantryAllSelected ? onDeselectMany : onSelectMany)(allPantryIds)}
+                            >
+                                {pantryAllSelected ? "Deselect Pantry" : "Select Pantry"}
                             </Button>
                         )}
                         <Button variant="outline" size="sm" onClick={() => onSelectMany(visibleIds)} disabled={!visibleIds.length}>
-                            Select all
+                            Select All
                         </Button>
                         <Button variant="outline" size="sm" onClick={onClear} disabled={!selectedIds.size}>
                             Clear
@@ -70,15 +77,15 @@ export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search ingredients"
+                    placeholder="Search Ingredients"
                     aria-label="Search ingredients"
                 />
                 <div className="max-h-96 space-y-4 overflow-y-auto pr-1">
                     {pantry.length > 0 && (
-                        <IngredientSection title="Your pantry" ingredients={pantry} selectedIds={selectedIds} onToggle={onToggle} />
+                        <IngredientSection title="Your Pantry" ingredients={pantry} selectedIds={selectedIds} onToggle={onToggle} />
                     )}
                     <IngredientSection
-                        title="All ingredients"
+                        title="All Ingredients"
                         ingredients={others}
                         selectedIds={selectedIds}
                         onToggle={onToggle}

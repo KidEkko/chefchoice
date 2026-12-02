@@ -3,6 +3,9 @@
 import { sql } from "@/lib/db";
 import { verifySession } from "@/lib/session";
 import { IngredientRow, IngredientRowsToIngredient, Pantry } from "@/utils/types";
+import { cleanGuestPantry } from "@/utils/guestPantry";
+import { WithExistingIngredientIds } from "@/utils/queries/ingredient";
+import { AddPantryIngredients } from "@/utils/queries/pantry";
 
 /**
  * Loads the logged-in user's pantry (called by PantryProvider on the client).
@@ -24,4 +27,17 @@ export async function GetUserPantry(): Promise<Pantry | undefined> {
     ) as IngredientRow[];
 
   return { ingredients: IngredientRowsToIngredient(ingredients) } as Pantry
+}
+
+/**
+ * Adds a guest's pantry (from localStorage) to the logged-in user's pantry after they log in or sign up.
+ * Ingredients the account already has keep their saved amount, unit and note. Unknown ingredient ids
+ * are dropped. Returns false when there's no valid session.
+ */
+export async function MergeGuestPantry(entries: unknown): Promise<boolean> {
+  const session = await verifySession();
+  if (!session) return false;
+  const ingredients = await WithExistingIngredientIds(cleanGuestPantry(entries));
+  if (ingredients.length) await AddPantryIngredients(session.id, ingredients);
+  return true;
 }

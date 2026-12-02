@@ -12,9 +12,10 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
-import { Apple, Heart, HomeIcon, LucideIcon, NotebookPen } from "lucide-react"
+import { Apple, Heart, HomeIcon, LucideIcon, NotebookPen, User } from "lucide-react"
 import Link from "next/link"
 import { NavUser } from "./NavUser" 
+import { useUser } from "../providers"
 import { usePathname } from "next/navigation"
 
 interface SideBarItem {
@@ -56,6 +57,19 @@ const data: SideBarItem[] = [
     },
 ];
 
+const userTabs: SideBarItem[] = [
+  {
+    title: "Account",
+    tabs: [
+      {
+        title: "Profile",
+        path: "/profile",
+        icon: User
+      }
+    ]
+  }
+]
+
 /** Home is only active on "/" exactly; other tabs are active for their path and anything below it */
 function isTabActive(tabPath: string, currentPath: string): boolean {
   if (tabPath === "/") return currentPath === "/";
@@ -64,7 +78,9 @@ function isTabActive(tabPath: string, currentPath: string): boolean {
 
 export function AppSidebar() {
   const path = usePathname();
-  const tabs = data;
+  const { user } = useUser();
+  // The Account group (Profile) only makes sense with an account, so it's shown once someone logs in
+  const tabs = user ? [...data, ...userTabs] : data;
 
   return (
     <Sidebar side="left" variant="sidebar" collapsible="icon">

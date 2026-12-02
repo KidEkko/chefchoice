@@ -49,7 +49,7 @@ export function NavUser() {
       <Button asChild className="w-full">
         <Link href="/login">
           <LogIn />
-          Login
+          Log In
         </Link>
       </Button>
     )
@@ -99,7 +99,7 @@ export function NavUser() {
             <DropdownMenuItem asChild> 
               <Button className="cursor-pointer w-full" onClick={logout}>
                 <LogOut />
-                Log out 
+                Log Out
               </Button>
             </DropdownMenuItem>
           </DropdownMenuContent>

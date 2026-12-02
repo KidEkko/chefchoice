@@ -13,8 +13,9 @@ import { User } from "@/utils/types"
 import { Paths } from "@/serverConfig";
 import { LogOut } from "@/lib/actions/user";
 
-// Pages that need a login (matches proxy.ts). Logging out on one of these goes home.
-const PROTECTED_PATHS = [Paths.PROFILE, Paths.PANTRY];
+// Pages that show the logged-in user's own data. Logging out on one of these goes home rather than
+// leaving the page to switch to its logged-out view underneath them.
+const LOGOUT_TO_HOME_PATHS = [Paths.PROFILE, Paths.PANTRY, Paths.FAVORITES];
 
 
 export interface UserContextType {
@@ -53,7 +54,7 @@ export function UserProvider({ initialUser, children }: UserProviderProps) {
       console.error("Failed to end the session:", error);
     }
     setUser(undefined);
-    if (PROTECTED_PATHS.some((p) => path.startsWith(p))) {
+    if (LOGOUT_TO_HOME_PATHS.some((p) => path.startsWith(p))) {
       router.push(Paths.HOME);
     } else {
       // Re-render server components (e.g. a logged-in favorites page) without the session

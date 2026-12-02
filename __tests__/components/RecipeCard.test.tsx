@@ -79,11 +79,11 @@ describe("RecipeCard", () => {
 
   it("collapses extra needed ingredients into a '+N more' chip", () => {
     render(<RecipeCard recipe={makeRecipe()} />);
-    // 4 needed, 3 shown alphabetically (cumin, egg, onion) + "+1 more"
+    // 4 needed, 3 shown alphabetically (cumin, egg, onion) + "+1 More"
     expect(screen.getByText("Cumin")).toBeInTheDocument();
     expect(screen.getByText("Onion")).toBeInTheDocument();
     expect(screen.queryByText("Tomato")).not.toBeInTheDocument();
-    expect(screen.getByText("+1 more")).toBeInTheDocument();
+    expect(screen.getByText("+1 More")).toBeInTheDocument();
   });
 
   it("links to the recipe, passing pantry ingredient ids along", () => {
@@ -102,7 +102,7 @@ describe("RecipeCard", () => {
       setPantry([1]);
       render(<RecipeCard recipe={makeRecipe()} searchedIds={new Set([2, 4, 77])} />);
       // Recipe has tomato (2) and cumin (4) of the 3 searched ids
-      expect(screen.getByText("Uses 2 of 3 searched ingredients")).toBeInTheDocument();
+      expect(screen.getByText("Uses 2 of 3 Searched Ingredients")).toBeInTheDocument();
       const chips = screen.getAllByText(/^(Cumin|Tomato|Egg|Onion)$/).map((el) => el.textContent);
       expect(chips.slice(0, 2)).toEqual(["Cumin", "Tomato"]);
     });

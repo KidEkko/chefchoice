@@ -25,9 +25,8 @@ describe("POST /api/recommendRecipes", () => {
     expect(sqlMatching(/FILTER/)[0].values).toEqual([[1, 3]]);
   });
 
-  it("falls back to the default list when no ids are valid", async () => {
-    whenSql(/ingredient_count DESC/, [{ recipe_id: 4 }]);
-    whenSql(/r.recipe_id = ANY/, [recipeRow(4)]);
+  it("falls back to the newest recipes when no ids are valid", async () => {
+    whenSql(/ORDER BY r.created_on DESC/, [recipeRow(4)]);
     const res = await recommend(jsonRequest(["a", "b"]));
     expect((await res.json()).map((r: { recipeId: number }) => r.recipeId)).toEqual([4]);
     expect(sqlMatching(/FILTER/)).toHaveLength(0);
@@ -51,10 +50,10 @@ describe("POST /api/recommendRecipes", () => {
     expect((await res.json()).map((r: { recipeId: number }) => r.recipeId)).toEqual([30, 10, 20]);
   });
 
-  it("keeps the default list's order too", async () => {
-    whenSql(/ingredient_count DESC/, [{ recipe_id: 2 }, { recipe_id: 1 }]);
-    whenSql(/r.recipe_id = ANY/, [recipeRow(1), recipeRow(2)]);
+  it("returns the newest recipes in the order the query gives, with nothing selected", async () => {
+    whenSql(/ORDER BY r.created_on DESC/, [recipeRow(2), recipeRow(1)]);
     const res = await recommend(jsonRequest([]));
     expect((await res.json()).map((r: { recipeId: number }) => r.recipeId)).toEqual([2, 1]);
+    expect(sqlMatching(/LIMIT 10/)).toHaveLength(1);
   });
 });

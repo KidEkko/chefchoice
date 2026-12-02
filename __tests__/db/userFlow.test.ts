@@ -4,7 +4,7 @@ import { sql } from "@/lib/db";
 import { POST as signup } from "@/app/api/signup/route";
 import { POST as login } from "@/app/api/auth/route";
 import { POST as updatePantry } from "@/app/api/updatePantry/route";
-import { GetUserPantry } from "@/lib/actions/pantry";
+import { GetUserPantry, MergeGuestPantry } from "@/lib/actions/pantry";
 import type { User } from "@/utils/types";
 
 const session = vi.hoisted(() => ({ current: undefined as User | undefined }));
@@ -142,5 +142,31 @@ describe("user flow", () => {
   it("clears the pantry with an empty list", async () => {
     expect((await post(updatePantry, { ingredients: [] })).status).toBe(200);
     expect((await GetUserPantry())?.ingredients).toEqual([]);
+  });
+
+  it("merges a guest pantry: adds new ingredients, keeps the account's own values, drops unknown ids", async () => {
+    await post(updatePantry, { ingredients: [{ ingredientId: ingredientIds[0], amount: "3", unit: "cup" }] });
+    expect(await MergeGuestPantry([
+      { ingredientId: ingredientIds[0], name: "ignored", amount: 99, unit: "tbsp" },
+      { ingredientId: ingredientIds[1], name: "whatever the browser said", amount: 2, note: "guest" },
+      { ingredientId: 2_000_000_000, name: "ghost" },
+    ])).toBe(true);
+
+    const rows = await sql`SELECT pti.ingredient_id, pti.amount, pti.unit, pti.note FROM pantry_to_ingredients pti
+      JOIN pantries p USING (pantry_id) JOIN users u USING (user_id) WHERE u.email = ${email} ORDER BY pti.ingredient_id`;
+    expect(rows).toEqual([
+      { ingredient_id: ingredientIds[0], amount: "3", unit: "cup", note: null },
+      { ingredient_id: ingredientIds[1], amount: "2", unit: null, note: "guest" },
+    ]);
+    // Names come from the database, not the browser
+    const pantry = await GetUserPantry();
+    expect(pantry?.ingredients.find((i) => i.ingredientId === ingredientIds[1])?.name).not.toBe("whatever the browser said");
+  });
+
+  it("refuses to merge a guest pantry without a session", async () => {
+    const saved = session.current;
+    session.current = undefined;
+    expect(await MergeGuestPantry([{ ingredientId: ingredientIds[2], name: "x" }])).toBe(false);
+    session.current = saved;
   });
 });

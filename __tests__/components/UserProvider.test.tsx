@@ -41,7 +41,7 @@ describe("logout", () => {
     expect(nav.push).not.toHaveBeenCalled();
   });
 
-  it.each(["/profile", "/pantry"])("leaves %s, which needs a login, for the home page", async (path) => {
+  it.each(["/profile", "/pantry", "/favorites"])("leaves %s, which shows account data, for the home page", async (path) => {
     renderAt(path);
     await userEvent.click(screen.getByText("log out"));
     expect(nav.push).toHaveBeenCalledWith("/");

@@ -9,14 +9,14 @@ export default function NotFound() {
     return (
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-4 px-4 py-16 text-center">
             <p className="text-sm font-medium text-muted-foreground">404</p>
-            <h1 className="text-2xl font-semibold">Page not found</h1>
+            <h1 className="text-2xl font-semibold">Page Not Found</h1>
             <p className="text-muted-foreground">We couldn&apos;t find what you were looking for.</p>
             <div className="flex gap-3">
                 <Button asChild>
-                    <Link href="/">Go home</Link>
+                    <Link href="/">Go Home</Link>
                 </Button>
                 <Button asChild variant="outline">
-                    <Link href="/recipes">Browse recipes</Link>
+                    <Link href="/recipes">Browse Recipes</Link>
                 </Button>
             </div>
         </main>

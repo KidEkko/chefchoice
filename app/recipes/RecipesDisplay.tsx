@@ -16,6 +16,7 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Ingredient, Recipe } from "@/utils/types";
+import { RAISED_SURFACE } from "@/utils/constants";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { IngredientFilter } from "@/components/ingredients/IngredientFilter";
 import { RecipeNameSearch } from "@/components/recipe/RecipeNameSearch";
@@ -123,15 +124,15 @@ export function RecipesDisplay({
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold">All Recipes</h1>
                     <p className="text-sm text-muted-foreground">
-                        {totalRecipes} {totalRecipes === 1 ? "recipe" : "recipes"}{" "}
-                        {searchedIds.size ? "use your ingredients, most matches first" : currentSearch ? "found" : "available"}
+                        {totalRecipes} {totalRecipes === 1 ? "Recipe" : "Recipes"}{" "}
+                        {searchedIds.size ? "Use Your Ingredients, Most Matches First" : currentSearch ? "Found" : "Available"}
                     </p>
                 </div>
 
                 {/* Filter Menu */}
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm" className={RAISED_SURFACE}>
                             <Filter className="size-4" />
                             Filter & Sort
                         </Button>

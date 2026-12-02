@@ -1,6 +1,17 @@
 import { sql } from "@/lib/db";
 import { Ingredient } from "@/utils/types";
 
+/** One array per pantry_to_ingredients column, for unnest. */
+function toColumns(ingredients: Ingredient[]) {
+  return {
+    ids: ingredients.map((ing) => ing.ingredientId),
+    // amount is a text column (like recipe amounts); store "" rather than a made-up 0 when it's missing
+    amounts: ingredients.map((ing) => (ing.amount == null ? "" : String(ing.amount))),
+    units: ingredients.map((ing) => ing.unit || null),
+    notes: ingredients.map((ing) => ing.note || null),
+  };
+}
+
 /**
  * Replaces a user's pantry with `ingredients` (creating the pantry row on first save) and returns the
  * pantry id. Used by the createPantry and updatePantry routes.
@@ -22,11 +33,7 @@ import { Ingredient } from "@/utils/types";
  * column's type is an explicit cast rather than a shape described inside a JSON string.
  */
 export async function ReplacePantryIngredients(userId: number, ingredients: Ingredient[]): Promise<number> {
-  const ids = ingredients.map((ing) => ing.ingredientId);
-  // amount is a text column (like recipe amounts); store "" rather than a made-up 0 when it's missing
-  const amounts = ingredients.map((ing) => (ing.amount == null ? "" : String(ing.amount)));
-  const units = ingredients.map((ing) => ing.unit || null);
-  const notes = ingredients.map((ing) => ing.note || null);
+  const { ids, amounts, units, notes } = toColumns(ingredients);
 
   const rows = (await sql`
     WITH pantry AS (
@@ -50,4 +57,27 @@ export async function ReplacePantryIngredients(userId: number, ingredients: Ingr
   `) as { pantry_id: number }[];
 
   return rows[0].pantry_id;
+}
+
+/**
+ * Adds ingredients to a user's pantry (creating the pantry row if needed) without removing anything.
+ * Used to merge a guest's pantry into their account when they log in or sign up. Ingredients already in
+ * the account keep their own amount, unit and note; only new ones are added.
+ *
+ * Callers must pass ingredients already checked with WithExistingIngredientIds.
+ */
+export async function AddPantryIngredients(userId: number, ingredients: Ingredient[]): Promise<void> {
+  const { ids, amounts, units, notes } = toColumns(ingredients);
+  await sql`
+    WITH pantry AS (
+      INSERT INTO pantries (user_id) VALUES (${userId})
+      ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
+      RETURNING pantry_id
+    )
+    INSERT INTO pantry_to_ingredients (pantry_id, ingredient_id, amount, unit, note)
+    SELECT (SELECT pantry_id FROM pantry), x.ingredient_id, x.amount, x.unit, x.note
+    FROM unnest(${ids}::int[], ${amounts}::text[], ${units}::text[], ${notes}::text[])
+      AS x(ingredient_id, amount, unit, note)
+    ON CONFLICT (pantry_id, ingredient_id) DO NOTHING
+  `;
 }

@@ -53,3 +53,10 @@ export function NormalString(s: string): string {
   if (s.length === 0) return s;
   return `${s[0].toUpperCase()}${s.slice(1).toLocaleLowerCase()}`;
 }
+
+/**
+ * Classes for search boxes and filter buttons that sit on the page background: a card-colored fill,
+ * a firmer border and a small shadow so they stand out. Plain Tailwind classes (not a custom utility)
+ * so cn() can replace the Input/Button defaults they conflict with.
+ */
+export const RAISED_SURFACE = "border-foreground/20 bg-card shadow-sm dark:border-foreground/20 dark:bg-card";

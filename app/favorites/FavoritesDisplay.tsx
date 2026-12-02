@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { RecipePagination } from "@/components/recipe/RecipePagination";
 import { Recipe } from "@/utils/types";
+import { RAISED_SURFACE } from "@/utils/constants";
 import { FAVORITE_SORT_LABELS, type FavoriteSortOption } from "./params";
 
 interface FavoritesDisplayProps {
@@ -66,13 +67,13 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                 <div className="space-y-1">
                     <h1 className="text-2xl font-semibold">Your Favorites</h1>
                     <p className="text-sm text-muted-foreground">
-                        {loading ? "Loading…" : `${totalRecipes} ${totalRecipes === 1 ? "recipe" : "recipes"} saved`}
+                        {loading ? "Loading…" : `${totalRecipes} ${totalRecipes === 1 ? "Recipe" : "Recipes"} Saved`}
                     </p>
                 </div>
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm" className={RAISED_SURFACE}>
                             <ArrowUpDown className="size-4" />
                             Sort
                         </Button>
@@ -96,9 +97,9 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                     <AlertDescription>
                         <p>
                             Your favorites are saved in this browser only.{" "}
-                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an account</Link>
+                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
                             {" "}or{" "}
-                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">log in</Link>
+                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
                             {" "}to keep them on any device. They&apos;ll be added to your account automatically.
                         </p>
                     </AlertDescription>
@@ -114,11 +115,11 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                     <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
                         <Heart className="size-10 text-muted-foreground/50" aria-hidden />
                         <div className="space-y-1">
-                            <p className="font-medium">No favorites yet</p>
+                            <p className="font-medium">No Favorites Yet</p>
                             <p className="text-sm text-muted-foreground">Tap the heart on any recipe to save it here.</p>
                         </div>
                         <Button variant="outline" asChild>
-                            <Link href="/recipes">Browse recipes</Link>
+                            <Link href="/recipes">Browse Recipes</Link>
                         </Button>
                     </div>
                 ) : (

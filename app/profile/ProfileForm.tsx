@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { User } from "@/utils/types";
 import { updateUserProfile, updateUserPassword } from "@/lib/actions";
 
@@ -125,8 +125,9 @@ export function ProfileForm({ user }: ProfileFormProps) {
           )}
 
           {success && (
-            <Alert>
-              <AlertDescription>Profile updated successfully!</AlertDescription>
+            <Alert className="border-primary/40 bg-primary/10">
+              <CheckCircle2 className="size-4 text-primary" />
+              <AlertDescription className="font-medium text-foreground">Profile Updated Successfully!</AlertDescription>
             </Alert>
           )}
 
@@ -195,8 +196,9 @@ export function ProfileForm({ user }: ProfileFormProps) {
           )}
 
           {passwordSuccess && (
-            <Alert>
-              <AlertDescription>Password updated successfully!</AlertDescription>
+            <Alert className="border-primary/40 bg-primary/10">
+              <CheckCircle2 className="size-4 text-primary" />
+              <AlertDescription className="font-medium text-foreground">Password Updated Successfully!</AlertDescription>
             </Alert>
           )}
 

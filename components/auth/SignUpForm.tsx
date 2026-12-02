@@ -80,7 +80,7 @@ export function SignupForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Create an account</CardTitle>
+        <CardTitle>Create an Account</CardTitle>
         <CardDescription>
           Enter your information below to create your account
         </CardDescription>
@@ -89,14 +89,14 @@ export function SignupForm() {
         <form onSubmit={handleSubmit}>
           <FieldGroup>
             {error && (
-              <p className="text-sm text-red-500 text-center">{error}</p>
+              <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">{error}</p>
             )}
             <Field>
               <FieldLabel htmlFor="name">Username</FieldLabel>
               <Input
                 id="name"
                 type="text"
-                placeholder="johndoe"
+                placeholder="HomeChef42"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 required
@@ -107,7 +107,7 @@ export function SignupForm() {
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="chef@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required
@@ -142,12 +142,12 @@ export function SignupForm() {
             <FieldGroup>
               <Field>
                 <Button type="submit" disabled={loading}>
-                  {loading ? "Creating account..." : "Create Account"}
+                  {loading ? "Creating Account..." : "Create Account"}
                 </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account?{" "}
                   <Link href="/login" className="underline underline-offset-4">
-                    Sign in
+                    Sign In
                   </Link>
                 </FieldDescription>
               </Field>

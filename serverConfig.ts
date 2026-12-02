@@ -3,6 +3,7 @@ export const Paths = Object.freeze({
     LOGIN: "/login",
     PROFILE: "/profile",
     PANTRY: "/pantry",
+    FAVORITES: "/favorites",
     NOT_FOUND: "/404",
 });
 
@@ -10,7 +11,7 @@ export const Paths = Object.freeze({
 export const ErrorMessages = Object.freeze({
     // Authentication & Authorization
     Auth: {
-        INVALID_CREDENTIALS: "Incorrect email/password",
+        INVALID_CREDENTIALS: "Incorrect Email or Password",
         INVALID_SESSION: "Session is invalid. Please log in again.",
         LOGIN_FAILED: "Failed to log in. Please check your credentials and try again.",
         SIGNUP_FAILED: "Failed to create account. Please try again.",

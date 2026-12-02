@@ -1,6 +1,6 @@
 /**
- * Pantry page: lets a logged-in user view and edit the ingredients they keep on hand.
- * Protected by proxy.ts (redirects to /login without a session).
+ * Pantry page: lets anyone view and edit the ingredients they keep on hand. Logged-in users' pantries
+ * are saved to their account; guests' are saved in the browser (see components/providers/pantry.tsx).
  *
  * The ingredient list is fetched on the server (cached). The user's pantry itself comes from
  * the client-side PantryProvider, so this page doesn't block prerendering on cookie access.
