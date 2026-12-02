@@ -59,7 +59,7 @@ const data: SideBarItem[] = [
 
 const userTabs: SideBarItem[] = [
   {
-    title: "User",
+    title: "Account",
     tabs: [
       {
         title: "Profile",
@@ -79,7 +79,7 @@ function isTabActive(tabPath: string, currentPath: string): boolean {
 export function AppSidebar() {
   const path = usePathname();
   const { user } = useUser();
-  // The User group (Profile) only makes sense with an account, so it's shown once someone logs in
+  // The Account group (Profile) only makes sense with an account, so it's shown once someone logs in
   const tabs = user ? [...data, ...userTabs] : data;
 
   return (

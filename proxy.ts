@@ -3,8 +3,9 @@ import { decrypt } from "@lib/session";
 import { CookieString } from "@util/constants";
 import { Paths } from "@/serverConfig";
 
-// Routes that require authentication
-const protectedRoutes = [Paths.PROFILE, Paths.PANTRY];
+// Routes that require authentication. The pantry and favorites pages work for guests too
+// (saved in the browser), so only the profile needs an account.
+const protectedRoutes = [Paths.PROFILE];
 
 export default async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;

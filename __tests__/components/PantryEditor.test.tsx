@@ -4,11 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { PantryEditor } from "@/components/pantry/PantryEditor";
 import type { Pantry } from "@/utils/types";
 
-const state = vi.hoisted(() => ({ pantry: undefined as Pantry | undefined, update: vi.fn() }));
+const state = vi.hoisted(() => ({ pantry: undefined as Pantry | undefined, isGuest: false }));
+// Stands in for PantryProvider's save, which picks the account or the browser
 const UpdatePantry = vi.hoisted(() => vi.fn());
 
-vi.mock("@/components/providers", () => ({ usePantry: () => ({ pantry: state.pantry, update: state.update }) }));
-vi.mock("@/utils/api/endpoints", () => ({ UpdatePantry }));
+vi.mock("@/components/providers", () => ({
+  usePantry: () => ({ pantry: state.pantry, save: UpdatePantry, isGuest: state.isGuest }),
+}));
 
 const ingredients = [
   { ingredientId: 1, name: "flour" },
@@ -18,8 +20,9 @@ const ingredients = [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  state.isGuest = false;
   state.pantry = { ingredients: [{ ingredientId: 1, name: "flour", amount: 2 }, { ingredientId: 2, name: "egg", amount: 6 }] } as Pantry;
-  UpdatePantry.mockImplementation(async (p: Pantry) => ({ ok: true, data: p }));
+  UpdatePantry.mockImplementation(async (ingredients: Pantry["ingredients"]) => ({ ok: true, data: { ingredients } }));
 });
 
 const row = (name: string) => screen.getByText(name).closest("li")!;
@@ -37,7 +40,7 @@ describe("PantryEditor", () => {
     expect(UpdatePantry).not.toHaveBeenCalled();
 
     await save();
-    expect(UpdatePantry).toHaveBeenCalledWith({ ingredients: [expect.objectContaining({ ingredientId: 1 })] });
+    expect(UpdatePantry).toHaveBeenCalledWith([expect.objectContaining({ ingredientId: 1 })]);
   });
 
   it("undoes a removal", async () => {
@@ -46,7 +49,7 @@ describe("PantryEditor", () => {
     await userEvent.click(screen.getByRole("button", { name: "Undo removing Egg" }));
     expect(screen.getByText("Egg")).not.toHaveClass("line-through");
     await save();
-    expect(UpdatePantry.mock.calls[0][0].ingredients.map((i: { ingredientId: number }) => i.ingredientId)).toEqual([1, 2]);
+    expect(UpdatePantry.mock.calls[0][0].map((i: { ingredientId: number }) => i.ingredientId)).toEqual([1, 2]);
   });
 
   it("Discard changes brings removed ingredients back", async () => {
@@ -71,5 +74,17 @@ describe("PantryEditor", () => {
     await userEvent.type(screen.getByRole("textbox", { name: "Search ingredients to add" }), "mil");
     await userEvent.click(screen.getByRole("button", { name: /Milk/ }));
     expect(screen.getByRole("spinbutton", { name: "Milk amount" })).toHaveValue(1);
+  });
+
+  it("tells guests their pantry is saved in this browser only", () => {
+    state.isGuest = true;
+    render(<PantryEditor ingredients={ingredients} />);
+    expect(screen.getByText(/saved in this browser only/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Create an Account" })).toHaveAttribute("href", "/signup");
+  });
+
+  it("shows no guest note when logged in", () => {
+    render(<PantryEditor ingredients={ingredients} />);
+    expect(screen.queryByText(/saved in this browser only/)).not.toBeInTheDocument();
   });
 });

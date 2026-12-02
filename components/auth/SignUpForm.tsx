@@ -96,7 +96,7 @@ export function SignupForm() {
               <Input
                 id="name"
                 type="text"
-                placeholder="johndoe"
+                placeholder="HomeChef42"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 required
@@ -107,7 +107,7 @@ export function SignupForm() {
               <Input
                 id="email"
                 type="email"
-                placeholder="m@example.com"
+                placeholder="chef@example.com"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 required

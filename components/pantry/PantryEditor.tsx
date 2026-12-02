@@ -1,14 +1,15 @@
 "use client"
 
 import { useMemo, useState } from "react";
-import { Loader2, Plus, Search, Trash2, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { Info, Loader2, Plus, Search, Trash2, Undo2 } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { usePantry } from "@/components/providers";
 import { NormalString, RAISED_SURFACE } from "@/utils/constants";
 import { cn } from "cn";
-import { UpdatePantry } from "@/utils/api/endpoints";
 import { Ingredient, Pantry } from "@/utils/types";
 
 type Status = "idle" | "saving" | "saved" | "error";
@@ -17,13 +18,14 @@ type Status = "idle" | "saving" | "saved" | "error";
 const MAX_SUGGESTIONS = 8;
 
 /**
- * Editable pantry list. Edits are kept in a local draft and only sent to the server
- * (POST /api/updatePantry, which replaces the whole pantry) when the user clicks Save.
+ * Editable pantry list. Edits are kept in a local draft and only saved when the user clicks Save:
+ * to the account (POST /api/updatePantry, which replaces the whole pantry) when logged in, or to this
+ * browser for guests. PantryProvider decides which.
  *
  * @param ingredients every known ingredient, used for the "add ingredient" search
  */
 export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
-    const { pantry, update } = usePantry();
+    const { pantry, save: savePantry, isGuest } = usePantry();
 
     const [draft, setDraft] = useState<Ingredient[]>(() => pantry?.ingredients ?? []);
     const [dirty, setDirty] = useState(false);
@@ -97,7 +99,7 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
         }
 
         setStatus("saving");
-        const result = await UpdatePantry({ ingredients: kept });
+        const result = await savePantry(kept);
         if (!result.ok) {
             setError(result.error.message);
             setStatus("error");
@@ -105,7 +107,7 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
         }
         setDirty(false);
         setRemovedIds(new Set());
-        update(result.data); // PantryProvider → syncs the draft via the block above
+        // PantryProvider now holds the saved pantry, which syncs the draft via the block above
         setStatus("saved");
     }
 
@@ -114,6 +116,21 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
 
     return (
         <div className="flex flex-col gap-4">
+            {isGuest && (
+                <Alert>
+                    <Info className="size-4" />
+                    <AlertDescription>
+                        <p>
+                            Your pantry is saved in this browser only.{" "}
+                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
+                            {" "}or{" "}
+                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
+                            {" "}to keep it on any device. It&apos;ll be added to your account automatically.
+                        </p>
+                    </AlertDescription>
+                </Alert>
+            )}
+
             {/* Add ingredient search */}
             <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

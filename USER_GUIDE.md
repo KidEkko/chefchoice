@@ -39,10 +39,10 @@ The sidebar is how you move between pages:
 | Link | What it's for |
 |---|---|
 | **Home** | Pick ingredients and get recipe suggestions |
-| **Your Pantry** | Save the ingredients you usually keep at home (needs an account) |
+| **Your Pantry** | Save the ingredients you usually keep at home |
 | **Recipes** | Browse, search and filter every recipe |
 | **Favorites** | Recipes you've saved with the heart button |
-| **Profile** | Your account details and password (shown under **User** once you're logged in) |
+| **Profile** | Your account details and password (shown under **Account** once you're logged in) |
 
 The page you're on is highlighted. At the bottom of the sidebar is either a **Login** button or, once
 you're logged in, your account menu.
@@ -61,8 +61,8 @@ one is active. Your choice is remembered next time you visit.
 
 ## 2. Creating an account
 
-You can browse recipes and save favorites without an account, but an account lets you save a pantry
-and keep your favorites on any device.
+You can use everything except the Profile page without an account: your pantry and favorites are
+saved in your browser. An account keeps them safe and available on any device you log in from.
 
 1. Click **Login** at the bottom of the sidebar.
 2. Below the login form, click **Sign up**.
@@ -88,7 +88,8 @@ message explains what to fix.
 taken to the home page.
 
 **To log out:** click your name at the bottom of the sidebar, then **Log out**. If you were on your
-Pantry or Profile page, you're taken back to the home page, since those pages need an account.
+Pantry, Favorites or Profile page, you're taken back to the home page, since those pages show your
+account's information.
 
 **Account menu:** clicking your name also gives you links to your **Profile** and **My Pantry**.
 The circle next to your name shows the first letter of your username.
@@ -102,7 +103,7 @@ those ingredients for you automatically, so you don't have to pick them every ti
 
 ![Pantry page](docs/screenshots/pantry.png)
 
-1. Open **Your Pantry** from the sidebar (you need to be logged in).
+1. Open **Your Pantry** from the sidebar.
 2. Type an ingredient into **Search ingredients to add...**, for example "egg".
 3. Click an ingredient in the list that appears. It's added under **On hand** with an amount of 1.
 4. Optionally, change how much you have:
@@ -113,6 +114,10 @@ those ingredients for you automatically, so you don't have to pick them every ti
    crossed out and marked "Removed · save to confirm", so you can see what will be removed. Click the
    undo arrow on that row to keep it after all.
 6. Click **Save pantry**. You'll see "Pantry saved." Removed ingredients disappear at this point.
+
+**Without an account,** your pantry is saved in this browser only, and the page shows a note saying
+so. When you create an account or log in, it's **added to your account automatically**. If your
+account already has an ingredient, the account's amount, unit and note are kept.
 
 Nothing is saved until you click **Save pantry**. If you change your mind, click **Discard changes**
 to go back to what was saved. If you remove every ingredient and save, you'll be asked to confirm
@@ -278,7 +283,7 @@ explains the problem and nothing is changed.
 
 ## 10. Suggested test walkthrough
 
-This route covers every feature in about 15–20 minutes. Note anything confusing, slow or broken as
+This route covers every feature in about 20 minutes. Note anything confusing, slow or broken as
 you go.
 
 **Without an account**
@@ -291,13 +296,14 @@ you go.
 4. Filter by two ingredients (for example "garlic" and "onion"). Check that the top recipes use both.
 5. Try a different sort and difficulty, and go to page 2.
 6. Heart two recipes. Open **Favorites** and check that they're there.
+7. Go to **Your Pantry**, add 3 ingredients, and click **Save pantry**.
 
 **With an account**
 
-7. Create an account. Open **Favorites** again: the two recipes should still be there, now saved to
-   your account.
-8. Go to **Your Pantry**, add 5 or more ingredients with an amount or note on some, and click
-   **Save pantry**. Remove one, check that it stays crossed out, then save again.
+8. Create an account. Open **Favorites** and **Your Pantry** again: the two recipes and three
+   ingredients should still be there, now saved to your account. Add 2 or more ingredients with an
+   amount or note on some, and click **Save pantry**. Remove one, check that it stays crossed out,
+   then save again.
 9. Go to **Home**. Your pantry ingredients should already be checked. Click **Deselect pantry**, then
    **Select pantry**, then **Find recipes**. Then click **Clear** and **Let's find something good**
    to see the newest recipes.
