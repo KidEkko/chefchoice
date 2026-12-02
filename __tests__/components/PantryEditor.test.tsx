@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { PantryEditor } from "@/components/pantry/PantryEditor";
+import type { Pantry } from "@/utils/types";
+
+const state = vi.hoisted(() => ({ pantry: undefined as Pantry | undefined, update: vi.fn() }));
+const UpdatePantry = vi.hoisted(() => vi.fn());
+
+vi.mock("@/components/providers", () => ({ usePantry: () => ({ pantry: state.pantry, update: state.update }) }));
+vi.mock("@/utils/api/endpoints", () => ({ UpdatePantry }));
+
+const ingredients = [
+  { ingredientId: 1, name: "flour" },
+  { ingredientId: 2, name: "egg" },
+  { ingredientId: 3, name: "milk" },
+];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  state.pantry = { ingredients: [{ ingredientId: 1, name: "flour", amount: 2 }, { ingredientId: 2, name: "egg", amount: 6 }] } as Pantry;
+  UpdatePantry.mockImplementation(async (p: Pantry) => ({ ok: true, data: p }));
+});
+
+const row = (name: string) => screen.getByText(name).closest("li")!;
+const save = () => userEvent.click(screen.getByRole("button", { name: "Save pantry" }));
+
+describe("PantryEditor", () => {
+  it("keeps a removed ingredient on screen, crossed out, until the pantry is saved", async () => {
+    render(<PantryEditor ingredients={ingredients} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove Egg" }));
+
+    expect(screen.getByText("Egg")).toHaveClass("line-through");
+    expect(within(row("Egg")).getByText("Removed · save to confirm")).toBeInTheDocument();
+    expect(within(row("Egg")).getByRole("spinbutton", { name: "Egg amount" })).toBeDisabled();
+    expect(screen.getByText(/1 to remove when you save/)).toBeInTheDocument();
+    expect(UpdatePantry).not.toHaveBeenCalled();
+
+    await save();
+    expect(UpdatePantry).toHaveBeenCalledWith({ ingredients: [expect.objectContaining({ ingredientId: 1 })] });
+  });
+
+  it("undoes a removal", async () => {
+    render(<PantryEditor ingredients={ingredients} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove Egg" }));
+    await userEvent.click(screen.getByRole("button", { name: "Undo removing Egg" }));
+    expect(screen.getByText("Egg")).not.toHaveClass("line-through");
+    await save();
+    expect(UpdatePantry.mock.calls[0][0].ingredients.map((i: { ingredientId: number }) => i.ingredientId)).toEqual([1, 2]);
+  });
+
+  it("Discard changes brings removed ingredients back", async () => {
+    render(<PantryEditor ingredients={ingredients} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove Egg" }));
+    await userEvent.click(screen.getByRole("button", { name: "Discard changes" }));
+    expect(screen.queryByText("Removed · save to confirm")).not.toBeInTheDocument();
+  });
+
+  it("asks before saving with every ingredient removed", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<PantryEditor ingredients={ingredients} />);
+    await userEvent.click(screen.getByRole("button", { name: "Remove Flour" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove Egg" }));
+    await save();
+    expect(confirm).toHaveBeenCalled();
+    expect(UpdatePantry).not.toHaveBeenCalled();
+  });
+
+  it("starts a newly added ingredient at an amount of 1", async () => {
+    render(<PantryEditor ingredients={ingredients} />);
+    await userEvent.type(screen.getByRole("textbox", { name: "Search ingredients to add" }), "mil");
+    await userEvent.click(screen.getByRole("button", { name: /Milk/ }));
+    expect(screen.getByRole("spinbutton", { name: "Milk amount" })).toHaveValue(1);
+  });
+});

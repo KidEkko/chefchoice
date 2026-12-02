@@ -51,13 +51,22 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
         setSelectedIds((prev) => new Set([...prev, ...ids]));
     }, []);
 
+    const deselectMany = useCallback((ids: number[]) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            ids.forEach((id) => next.delete(id));
+            return next;
+        });
+    }, []);
+
     const clear = useCallback(() => setSelectedIds(new Set()), []);
 
     // Call recommendRecipes endpoint
     // Set status to loading to prevent extra button clicks
     // Set Error text on error, otherwise update current recipes
+    // With nothing selected, the endpoint returns the newest recipes instead
     async function findRecipes() {
-        if (!selectedIds.size || status === "loading") return;
+        if (status === "loading") return;
 
         const ids = [...selectedIds];
         setStatus("loading");
@@ -74,6 +83,8 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
     }
 
     const loading = status === "loading";
+    // The last search had no ingredients, so the results are the newest recipes rather than matches
+    const showingNewest = status === "done" && searchedIds.size === 0;
 
     return (
         <div className="flex w-full flex-col gap-4">
@@ -83,20 +94,34 @@ export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]})
                 selectedIds={selectedIds}
                 onToggle={toggle}
                 onSelectMany={selectMany}
+                onDeselectMany={deselectMany}
                 onClear={clear}
             />
 
-            <Button size="lg" className="w-full" onClick={findRecipes} disabled={!selectedIds.size || loading}>
-                {loading && <Loader2 className="animate-spin" aria-hidden />}
-                {loading ? "Finding recipes..." : `Find recipes (${selectedIds.size} selected)`}
-            </Button>
+            <div className="flex flex-col gap-1.5">
+                <Button size="lg" className="w-full" onClick={findRecipes} disabled={loading}>
+                    {loading && <Loader2 className="animate-spin" aria-hidden />}
+                    {loading
+                        ? "Finding recipes..."
+                        : selectedIds.size
+                            ? `Find recipes (${selectedIds.size} selected)`
+                            : "Let's find something good"}
+                </Button>
+                {selectedIds.size === 0 && (
+                    <p className="text-center text-sm text-muted-foreground">
+                        No ingredients picked? We&apos;ll show you our newest recipes.
+                    </p>
+                )}
+            </div>
 
             <section aria-live="polite" className="flex flex-col gap-3">
                 {status !== "idle" && (
                     <div className="flex flex-wrap items-baseline gap-2">
-                        <h2 className="text-lg font-semibold">Recommended Recipes</h2>
+                        <h2 className="text-lg font-semibold">{showingNewest ? "Newest Recipes" : "Recommended Recipes"}</h2>
                         {status === "done" && recipes.length > 0 && (
-                            <span className="ml-auto text-sm text-muted-foreground">Sorted by Best Match</span>
+                            <span className="ml-auto text-sm text-muted-foreground">
+                                {showingNewest ? "Pick ingredients for personalized matches" : "Sorted by Best Match"}
+                            </span>
                         )}
                     </div>
                 )}

@@ -89,7 +89,7 @@ export function SignupForm() {
         <form onSubmit={handleSubmit}>
           <FieldGroup>
             {error && (
-              <p className="text-sm text-red-500 text-center">{error}</p>
+              <p role="alert" className="rounded-lg bg-destructive/10 px-3 py-2 text-center text-sm text-destructive">{error}</p>
             )}
             <Field>
               <FieldLabel htmlFor="name">Username</FieldLabel>

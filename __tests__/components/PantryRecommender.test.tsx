@@ -54,19 +54,35 @@ describe("PantryRecommender", () => {
     expect(checkbox(/egg/i)).toBeChecked();
   });
 
-  it("re-selects the whole pantry with one button, even while searching", async () => {
+  it("flips between Deselect pantry and Select pantry, working even while searching", async () => {
     state.pantry = { ingredients: [{ ingredientId: 2, name: "egg" }] } as Pantry;
     render(<PantryRecommender ingredients={ingredients} />);
-    const selectPantry = screen.getByRole("button", { name: "Select pantry" });
-    expect(selectPantry).toBeDisabled(); // already pre-selected
+    await userEvent.click(checkbox(/flour/i));
 
-    await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+    // Pantry is pre-selected, so the button offers to deselect it, leaving other picks alone
+    await userEvent.click(screen.getByRole("button", { name: "Deselect pantry" }));
     expect(checkbox(/egg/i)).not.toBeChecked();
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search ingredients" }), "flour");
-    await userEvent.click(selectPantry);
-    await userEvent.clear(screen.getByRole("searchbox", { name: "Search ingredients" }));
+    expect(checkbox(/flour/i)).toBeChecked();
+
+    const search = screen.getByRole("searchbox", { name: "Search ingredients" });
+    await userEvent.type(search, "flour");
+    await userEvent.click(screen.getByRole("button", { name: "Select pantry" }));
+    await userEvent.clear(search);
     expect(checkbox(/egg/i)).toBeChecked();
-    expect(checkbox(/flour/i)).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Deselect pantry" })).toBeInTheDocument();
+  });
+
+  it("can search with nothing selected, and says the newest recipes will be shown", async () => {
+    state.pantry = undefined;
+    const { RecommendRecipes } = await import("@/utils/api/endpoints");
+    vi.mocked(RecommendRecipes).mockResolvedValue({ ok: true, data: [] } as never);
+    render(<PantryRecommender ingredients={ingredients} />);
+    const button = screen.getByRole("button", { name: "Let's find something good" });
+    expect(button).toBeEnabled();
+    expect(screen.getByText(/show you our newest recipes/)).toBeInTheDocument();
+    await userEvent.click(button);
+    expect(RecommendRecipes).toHaveBeenCalledWith([]);
+    expect(await screen.findByRole("heading", { name: "Newest Recipes" })).toBeInTheDocument();
   });
 
   it("hides the pantry button for users without a pantry", () => {

@@ -21,7 +21,7 @@ async function recommendRecipes(req: Request, resp: ChefResponse) {
 
   const ids = rawIds.filter(id => typeof id === 'number' && !isNaN(id));
 
-  // If no valid ingredients selected, show default recipes with variety
+  // No valid ingredients selected: show the newest recipes instead
   if (!ids.length) {
     const defaultRecipes = await getDefaultRecipes();
     resp.setData(defaultRecipes);
@@ -81,52 +81,11 @@ interface RecommendationRow {
   matched: number
 }
 
-interface DefaultRecipeIdRow {
-  recipe_id: number
-}
-
 /**
- * Get default recipes when no ingredients are selected
- * Returns 10 recipes with variety in ingredients to provide diverse options
- *
- * TODO: Add ingredient categorization (meat, vegetable, dairy, grain, etc.) to database
- *       This would allow us to ensure better variety by selecting recipes with different
- *       types of ingredients (e.g., one chicken recipe, one beef, one vegetarian, etc.)
- *
- * Current approach: Select recipes with diverse ingredient lists by getting recipes
- * that use less common ingredient combinations, ordered by ingredient diversity
+ * The 10 newest recipes, shown when the user clicks "Let's find something good" with nothing selected.
+ * recipe_id breaks ties, since many recipes share a created_on date.
  */
 async function getDefaultRecipes() {
-  // Query for recipes with variety in their ingredient composition
-  // We select recipes that have different sets of ingredients by using
-  // a combination of ingredient count and recipe creation date for variety
-  const recommendations = (await sql`
-    SELECT recipe_id
-    FROM (
-      SELECT r.recipe_id,
-             COUNT(DISTINCT rti.ingredient_id) as ingredient_count,
-             r.created_on
-      FROM recipes r
-      INNER JOIN recipe_to_ingredients rti ON r.recipe_id = rti.recipe_id
-      WHERE NOT r.is_deleted
-      GROUP BY r.recipe_id, r.created_on
-      ORDER BY
-        -- Prioritize recipes with more ingredients (more variety)
-        ingredient_count DESC,
-        -- Then by creation date for freshness
-        r.created_on DESC,
-        r.recipe_id
-      LIMIT 10
-    ) diverse
-  `) as DefaultRecipeIdRow[];
-
-  if (!recommendations.length) {
-    return [];
-  }
-
-  const recipeIds = recommendations.map(r => r.recipe_id);
-
-  // Fetch full recipe details
   const recipes = (await sql`
     SELECT r.recipe_id, r.name, u.username, r.instructions,
            r.source_url, r.image_url, r.servings, r.prep_minutes, r.cook_minutes,
@@ -134,9 +93,11 @@ async function getDefaultRecipes() {
            ${INGREDIENTS_SUBQUERY}
     FROM recipes r
     INNER JOIN users u ON u.user_id = r.user_id
-    WHERE NOT r.is_deleted AND r.recipe_id = ANY(${recipeIds}::int[])
+    WHERE NOT r.is_deleted
+    ORDER BY r.created_on DESC, r.recipe_id DESC
+    LIMIT 10
   `) as RecipeRow[];
 
-  return RowsToRecipes(orderByIds(recipes, recipeIds, (r) => r.recipe_id));
+  return RowsToRecipes(recipes);
 }
 

@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Search, X } from "lucide-react";
+import { cn } from "cn";
 import { Input } from "@/components/ui/input";
+import { RAISED_SURFACE } from "@/utils/constants";
 
 /** How long typing has to pause before the search runs, so each keystroke isn't its own request. */
 export const SEARCH_DELAY_MS = 300;
@@ -52,7 +54,7 @@ export function RecipeNameSearch({ query, onSearch, maxLength }: RecipeNameSearc
                 type="search"
                 aria-label="Search recipes by name"
                 placeholder="Search recipes…"
-                className="pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden"
+                className={cn("pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden", RAISED_SURFACE)}
                 maxLength={maxLength}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}

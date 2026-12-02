@@ -18,11 +18,13 @@ interface IngredientPickerProps {
     onToggle: (id: number, selected: boolean) => void;
     /** Select every ingredient in the list that is currently visible (respects the search box). */
     onSelectMany: (ids: number[]) => void;
+    /** Deselect the given ingredients (used to deselect the whole pantry). */
+    onDeselectMany: (ids: number[]) => void;
     onClear: () => void;
 }
 
 // Fully controlled: the parent owns the selection so the recommend button and results can use it.
-export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle, onSelectMany, onClear }: IngredientPickerProps) {
+export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle, onSelectMany, onDeselectMany, onClear }: IngredientPickerProps) {
     const [query, setQuery] = useState("");
 
     const { pantry, others } = useMemo(() => {
@@ -48,9 +50,14 @@ export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle
                     <CardTitle className="text-lg">What&apos;s in your kitchen?</CardTitle>
                     <Badge variant="secondary" aria-live="polite">{selectedIds.size} selected</Badge>
                     <div className="ml-auto flex gap-2">
+                        {/* One button that flips: selects the pantry, or deselects it once it's all selected */}
                         {allPantryIds.length > 0 && (
-                            <Button variant="outline" size="sm" onClick={() => onSelectMany(allPantryIds)} disabled={pantryAllSelected}>
-                                Select pantry
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => (pantryAllSelected ? onDeselectMany : onSelectMany)(allPantryIds)}
+                            >
+                                {pantryAllSelected ? "Deselect pantry" : "Select pantry"}
                             </Button>
                         )}
                         <Button variant="outline" size="sm" onClick={() => onSelectMany(visibleIds)} disabled={!visibleIds.length}>

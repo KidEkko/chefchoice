@@ -224,7 +224,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
 
             {/* Source Link */}
             {recipe.sourceUrl && (
-                <Button asChild variant="outline" className="w-full sm:w-auto">
+                <Button asChild className="w-full sm:w-auto">
                     <a href={recipe.sourceUrl} target="_blank" rel="noopener noreferrer">
                         View Original Recipe <ExternalLink className="size-4" />
                     </a>

@@ -7,7 +7,7 @@ export const MAX_FILTER_INGREDIENTS = 10;
 /** Longest recipe name search kept from ?q=. Longer text is cut to this length. */
 export const MAX_SEARCH_LENGTH = 100;
 
-export const SORT_OPTIONS = ["newest", "oldest", "most_ingredients", "fewest_ingredients", "a-z"] as const;
+export const SORT_OPTIONS = ["newest", "oldest", "most_ingredients", "fewest_ingredients", "a-z", "z-a"] as const;
 export const DIFFICULTY_FILTERS = ["all", "easy", "medium", "hard"] as const;
 
 export type SortOption = (typeof SORT_OPTIONS)[number];
@@ -20,6 +20,7 @@ export const SORT_LABELS: Readonly<Record<SortOption, string>> = {
   most_ingredients: "Most Ingredients",
   fewest_ingredients: "Fewest Ingredients",
   "a-z": "A-Z",
+  "z-a": "Z-A",
 };
 
 // Counted in ORDER BY (not in JS) because sorting must happen before LIMIT/OFFSET picks the page.
@@ -39,6 +40,7 @@ export const SORT_CLAUSES: Readonly<Record<SortOption, string>> = Object.freeze(
   most_ingredients: `${INGREDIENT_COUNT} DESC, r.created_on DESC, r.recipe_id DESC`,
   fewest_ingredients: `${INGREDIENT_COUNT} ASC, r.created_on DESC, r.recipe_id DESC`,
   "a-z": "r.name ASC, r.recipe_id ASC",
+  "z-a": "r.name DESC, r.recipe_id DESC",
 });
 
 export interface RecipeListParams {

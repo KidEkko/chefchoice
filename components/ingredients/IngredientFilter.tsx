@@ -6,7 +6,7 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NormalString } from "@/utils/constants";
+import { NormalString, RAISED_SURFACE } from "@/utils/constants";
 import { Ingredient } from "@/utils/types";
 
 const MAX_SUGGESTIONS = 8;
@@ -90,7 +90,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
                     aria-activedescendant={showList && suggestions[active] ? `${listId}-${active}` : undefined}
                     placeholder={full ? `Up to ${maxSelected} ingredients` : "Filter by ingredient…"}
                     disabled={full}
-                    className="pl-8"
+                    className={cn("pl-8", RAISED_SURFACE)}
                     value={query}
                     onChange={(e) => {
                         setQuery(e.target.value);
@@ -139,18 +139,15 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
             {selected.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5">
                     {selected.map((ing) => (
+                        // The whole chip is the remove button: a bigger target than a small × alone
                         <Badge
                             key={ing.ingredientId}
-                            className={cn("h-6 pr-1", searchedChipClass(pantryIds.has(ing.ingredientId)))}
+                            asChild
+                            className={cn("h-6 pr-1.5 hover:opacity-80", searchedChipClass(pantryIds.has(ing.ingredientId)))}
                         >
-                            {NormalString(ing.name)}
-                            <button
-                                type="button"
-                                aria-label={`Remove ${ing.name}`}
-                                onClick={() => remove(ing.ingredientId)}
-                                className="rounded-full p-0.5 hover:bg-current/15"
-                            >
-                                <X className="size-3" aria-hidden />
+                            <button type="button" aria-label={`Remove ${ing.name}`} onClick={() => remove(ing.ingredientId)}>
+                                {NormalString(ing.name)}
+                                <X aria-hidden />
                             </button>
                         </Badge>
                     ))}

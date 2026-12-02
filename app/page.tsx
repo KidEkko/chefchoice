@@ -40,7 +40,7 @@ export default function Home() {
               alt={photo.alt}
               fill
               sizes="(min-width: 896px) 290px, 33vw"
-              className="object-cover transition-transform duration-500 hover:scale-105"
+              className="object-cover"
             />
           </div>
         ))}

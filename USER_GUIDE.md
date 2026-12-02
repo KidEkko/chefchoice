@@ -42,6 +42,7 @@ The sidebar is how you move between pages:
 | **Your Pantry** | Save the ingredients you usually keep at home (needs an account) |
 | **Recipes** | Browse, search and filter every recipe |
 | **Favorites** | Recipes you've saved with the heart button |
+| **Profile** | Your account details and password (shown under **User** once you're logged in) |
 
 The page you're on is highlighted. At the bottom of the sidebar is either a **Login** button or, once
 you're logged in, your account menu.
@@ -103,13 +104,15 @@ those ingredients for you automatically, so you don't have to pick them every ti
 
 1. Open **Your Pantry** from the sidebar (you need to be logged in).
 2. Type an ingredient into **Search ingredients to add...**, for example "egg".
-3. Click an ingredient in the list that appears. It's added under **On hand**.
-4. Optionally, fill in how much you have:
+3. Click an ingredient in the list that appears. It's added under **On hand** with an amount of 1.
+4. Optionally, change how much you have:
    - **Amt:** the amount (for example "6")
    - **Unit:** the unit (for example "large" or "cup")
    - **Note:** anything else (for example "expires Friday")
-5. To remove an ingredient, click the trash can icon on its row.
-6. Click **Save pantry**. You'll see "Pantry saved."
+5. To remove an ingredient, click the trash can icon on its row. The ingredient stays on the list,
+   crossed out and marked "Removed · save to confirm", so you can see what will be removed. Click the
+   undo arrow on that row to keep it after all.
+6. Click **Save pantry**. You'll see "Pantry saved." Removed ingredients disappear at this point.
 
 Nothing is saved until you click **Save pantry**. If you change your mind, click **Discard changes**
 to go back to what was saved. If you remove every ingredient and save, you'll be asked to confirm
@@ -129,9 +132,13 @@ able to make.
    - If you're logged in and have a pantry, your pantry ingredients are listed first under
      **Your pantry** and are **already checked**.
    - Click any ingredient to check or uncheck it. Use the search box to find one quickly.
-   - **Select pantry** checks every pantry ingredient again (handy after clearing).
+   - **Deselect pantry** unchecks your pantry ingredients. The button then changes to
+     **Select pantry**, which checks them all again.
    - **Select all** checks everything currently shown, and **Clear** unchecks everything.
 3. Click **Find recipes**. The button shows how many ingredients are selected.
+
+**Nothing in mind?** With no ingredients checked, the button reads **Let's find something good**.
+Click it to see the 10 **Newest Recipes** instead of matches.
 
 ![Recipe recommendations](docs/screenshots/home-recommendations.png)
 
@@ -150,7 +157,7 @@ The **Recipes** page shows every recipe, 12 per page.
 
 ### Recipe cards
 
-Each card shows the recipe's picture, name, author, cooking time, servings and difficulty. If you have
+Each card shows the recipe's picture, name, author, servings and difficulty. If you have
 a pantry, a bar shows how many of the ingredients you have (for example "3/9"). Below that,
 ingredients are shown as small tags:
 
@@ -173,7 +180,7 @@ Want to use up something specific? Type into **Filter by ingredient…**:
 2. Click a suggestion, or use the arrow keys and press **Enter**. Ingredients in your pantry are marked
    "In pantry".
 3. It's added as a tag above the recipes. Add more the same way (up to 10).
-4. Remove one with the **×** on its tag, or click **Clear all**.
+4. Click a tag to remove it, or click **Clear all**.
 
 **What you should see:** only recipes that use at least one of your chosen ingredients. Recipes that
 use **more** of them come first, so recipes using all of them are at the top.
@@ -188,7 +195,7 @@ a line reads "Uses 2 of 3 searched ingredients":
 
 Click **Filter & Sort** to choose:
 
-- **Sort By:** Newest First, Oldest First, Most Ingredients, Fewest Ingredients, or A-Z.
+- **Sort By:** Newest First, Oldest First, Most Ingredients, Fewest Ingredients, A-Z or Z-A.
 - **Difficulty:** All, Easy, Medium or Hard.
 
 Search, ingredient filter, sort and difficulty all work together. The recipes fade slightly while
@@ -211,7 +218,7 @@ When you open a recipe, a gray placeholder version of the page appears straight 
 
 - **Back to Recipes** at the top returns to the recipe list.
 - The **heart** next to the recipe name saves it as a favorite.
-- Below the name: author, total time, servings and difficulty, then a photo.
+- Below the name: author, servings and difficulty, then a photo.
 
 ### Ingredients and cost
 
@@ -290,9 +297,10 @@ you go.
 7. Create an account. Open **Favorites** again: the two recipes should still be there, now saved to
    your account.
 8. Go to **Your Pantry**, add 5 or more ingredients with an amount or note on some, and click
-   **Save pantry**.
-9. Go to **Home**. Your pantry ingredients should already be checked. Click **Clear**, then
-   **Select pantry**, then **Find recipes**.
+   **Save pantry**. Remove one, check that it stays crossed out, then save again.
+9. Go to **Home**. Your pantry ingredients should already be checked. Click **Deselect pantry**, then
+   **Select pantry**, then **Find recipes**. Then click **Clear** and **Let's find something good**
+   to see the newest recipes.
 10. On the Recipes page, check that the cards now show how many ingredients you have.
 11. Un-heart a recipe on the Favorites page. Leave the page and come back: it should be gone.
 12. Change your username on the **Profile** page, then change your password.

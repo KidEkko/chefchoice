@@ -19,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { RecipePagination } from "@/components/recipe/RecipePagination";
 import { Recipe } from "@/utils/types";
+import { RAISED_SURFACE } from "@/utils/constants";
 import { FAVORITE_SORT_LABELS, type FavoriteSortOption } from "./params";
 
 interface FavoritesDisplayProps {
@@ -72,7 +73,7 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
 
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="outline" size="sm">
+                        <Button variant="outline" size="sm" className={RAISED_SURFACE}>
                             <ArrowUpDown className="size-4" />
                             Sort
                         </Button>
@@ -96,9 +97,9 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                     <AlertDescription>
                         <p>
                             Your favorites are saved in this browser only.{" "}
-                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an account</Link>
+                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
                             {" "}or{" "}
-                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">log in</Link>
+                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
                             {" "}to keep them on any device. They&apos;ll be added to your account automatically.
                         </p>
                     </AlertDescription>

@@ -1,12 +1,13 @@
 "use client"
 
 import { useMemo, useState } from "react";
-import { Loader2, Plus, Search, Trash2 } from "lucide-react";
+import { Loader2, Plus, Search, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { usePantry } from "@/components/providers";
-import { NormalString } from "@/utils/constants";
+import { NormalString, RAISED_SURFACE } from "@/utils/constants";
+import { cn } from "cn";
 import { UpdatePantry } from "@/utils/api/endpoints";
 import { Ingredient, Pantry } from "@/utils/types";
 
@@ -29,6 +30,8 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
     const [query, setQuery] = useState("");
     const [status, setStatus] = useState<Status>("idle");
     const [error, setError] = useState("");
+    // Removals wait for Save: the row stays, crossed out, so it's clear nothing is gone until then
+    const [removedIds, setRemovedIds] = useState<ReadonlySet<number>>(() => new Set());
 
     // The pantry loads asynchronously in PantryProvider. When it arrives (or changes after a save),
     // reset the draft to match, unless the user has unsaved edits. This is React's recommended
@@ -58,12 +61,20 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
     }
 
     function add(ing: Ingredient) {
-        edit([...draft, { ingredientId: ing.ingredientId, name: ing.name, cost: ing.cost }]);
+        // Starts at 1: having an ingredient usually means having at least one of it
+        edit([...draft, { ingredientId: ing.ingredientId, name: ing.name, cost: ing.cost, amount: 1 }]);
         setQuery("");
     }
 
-    function remove(id: number) {
-        edit(draft.filter((i) => i.ingredientId !== id));
+    function setRemoved(id: number, removed: boolean) {
+        setRemovedIds((prev) => {
+            const next = new Set(prev);
+            if (removed) next.add(id);
+            else next.delete(id);
+            return next;
+        });
+        setDirty(true);
+        setStatus("idle");
     }
 
     function change(id: number, patch: Partial<Ingredient>) {
@@ -72,25 +83,28 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
 
     function reset() {
         setDraft(pantry?.ingredients ?? []);
+        setRemovedIds(new Set());
         setDirty(false);
         setStatus("idle");
     }
 
     async function save() {
+        const kept = draft.filter((i) => !removedIds.has(i.ingredientId));
         // The API replaces the whole pantry, so an empty draft deletes everything. Confirm first.
-        if (draft.length === 0 && (pantry?.ingredients.length ?? 0) > 0 &&
+        if (kept.length === 0 && (pantry?.ingredients.length ?? 0) > 0 &&
             !window.confirm("This will remove every ingredient from your pantry. Continue?")) {
             return;
         }
 
         setStatus("saving");
-        const result = await UpdatePantry({ ingredients: draft });
+        const result = await UpdatePantry({ ingredients: kept });
         if (!result.ok) {
             setError(result.error.message);
             setStatus("error");
             return;
         }
         setDirty(false);
+        setRemovedIds(new Set());
         update(result.data); // PantryProvider → syncs the draft via the block above
         setStatus("saved");
     }
@@ -108,7 +122,7 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Search ingredients to add..."
                     aria-label="Search ingredients to add"
-                    className="pl-9"
+                    className={cn("pl-9", RAISED_SURFACE)}
                 />
                 {suggestions.length > 0 && (
                     <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border bg-popover shadow-md">
@@ -134,7 +148,8 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                 <CardHeader>
                     <CardTitle className="text-lg">On hand</CardTitle>
                     <CardDescription>
-                        {draft.length} {draft.length === 1 ? "ingredient" : "ingredients"}
+                        {draft.length - removedIds.size} {draft.length - removedIds.size === 1 ? "ingredient" : "ingredients"}
+                        {removedIds.size > 0 && ` · ${removedIds.size} to remove when you save`}
                         {dirty && " · unsaved changes"}
                     </CardDescription>
                 </CardHeader>
@@ -150,7 +165,9 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                                     key={ing.ingredientId}
                                     ingredient={ing}
                                     onChange={(patch) => change(ing.ingredientId, patch)}
-                                    onRemove={() => remove(ing.ingredientId)}
+                                    removed={removedIds.has(ing.ingredientId)}
+                                    onRemove={() => setRemoved(ing.ingredientId, true)}
+                                    onUndo={() => setRemoved(ing.ingredientId, false)}
                                 />
                             ))}
                         </ul>
@@ -178,43 +195,57 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
 interface PantryRowProps {
     ingredient: Ingredient;
     onChange: (patch: Partial<Ingredient>) => void;
+    /** Marked for removal: shown crossed out until the pantry is saved. */
+    removed: boolean;
     onRemove: () => void;
+    onUndo: () => void;
 }
 
 /** One pantry line: name plus optional amount / unit / note inputs */
-function PantryRow({ ingredient, onChange, onRemove }: PantryRowProps) {
+function PantryRow({ ingredient, removed, onChange, onRemove, onUndo }: PantryRowProps) {
     const name = NormalString(ingredient.name);
     return (
         <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
-            <span className="font-medium sm:w-40 sm:shrink-0">{name}</span>
-            <div className="flex flex-1 gap-2">
-                <Input
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={ingredient.amount || ""}
-                    onChange={(e) => onChange({ amount: e.target.value === "" ? undefined : Number(e.target.value) })}
-                    placeholder="Amt"
-                    aria-label={`${name} amount`}
-                    className="w-20"
-                />
-                <Input
-                    value={ingredient.unit ?? ""}
-                    onChange={(e) => onChange({ unit: e.target.value })}
-                    placeholder="Unit"
-                    aria-label={`${name} unit`}
-                    className="w-24"
-                />
-                <Input
-                    value={ingredient.note ?? ""}
-                    onChange={(e) => onChange({ note: e.target.value })}
-                    placeholder="Note"
-                    aria-label={`${name} note`}
-                    className="flex-1"
-                />
-                <Button variant="ghost" size="icon" onClick={onRemove} aria-label={`Remove ${name}`}>
-                    <Trash2 />
-                </Button>
+            <span className="flex flex-col sm:w-40 sm:shrink-0">
+                <span className={cn("font-medium", removed && "text-muted-foreground line-through")}>{name}</span>
+                {removed && <span className="text-xs text-destructive">Removed · save to confirm</span>}
+            </span>
+            <div className="flex flex-1 items-center gap-2">
+                <fieldset disabled={removed} className={cn("flex min-w-0 flex-1 gap-2", removed && "opacity-50")}>
+                    <Input
+                        type="number"
+                        min={0}
+                        step="any"
+                        value={ingredient.amount || ""}
+                        onChange={(e) => onChange({ amount: e.target.value === "" ? undefined : Number(e.target.value) })}
+                        placeholder="Amt"
+                        aria-label={`${name} amount`}
+                        className="w-20"
+                    />
+                    <Input
+                        value={ingredient.unit ?? ""}
+                        onChange={(e) => onChange({ unit: e.target.value })}
+                        placeholder="Unit"
+                        aria-label={`${name} unit`}
+                        className="w-24"
+                    />
+                    <Input
+                        value={ingredient.note ?? ""}
+                        onChange={(e) => onChange({ note: e.target.value })}
+                        placeholder="Note"
+                        aria-label={`${name} note`}
+                        className="flex-1"
+                    />
+                </fieldset>
+                {removed ? (
+                    <Button variant="ghost" size="icon" onClick={onUndo} aria-label={`Undo removing ${name}`} title="Undo">
+                        <Undo2 />
+                    </Button>
+                ) : (
+                    <Button variant="ghost" size="icon" onClick={onRemove} aria-label={`Remove ${name}`} title="Remove">
+                        <Trash2 />
+                    </Button>
+                )}
             </div>
         </li>
     );

@@ -34,7 +34,7 @@ describe("/recipes page queries", () => {
     expect(props.recipes).toHaveLength(Math.min(count, RECIPES_PER_PAGE));
   });
 
-  it.each(["newest", "oldest", "a-z", "most_ingredients", "fewest_ingredients"])(
+  it.each(["newest", "oldest", "a-z", "z-a", "most_ingredients", "fewest_ingredients"])(
     "walking every page with sort=%s shows each recipe exactly once",
     async (sort) => {
       const first = await loadPage({ sort });
@@ -62,6 +62,11 @@ describe("/recipes page queries", () => {
   it("sorts a-z", async () => {
     const names = (await loadPage({ sort: "a-z" })).recipes.map((r) => r.name);
     expect(names).toEqual([...names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+  });
+
+  it("sorts z-a", async () => {
+    const names = (await loadPage({ sort: "z-a" })).recipes.map((r) => r.name);
+    expect(names).toEqual([...names].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0)));
   });
 
   it("sorts by most ingredients", async () => {
@@ -209,11 +214,11 @@ describe("POST /api/recommendRecipes", () => {
     for (let i = 1; i < scores.length; i++) expect(scores[i]).toBeLessThanOrEqual(scores[i - 1]);
   });
 
-  it("returns default recipes, most ingredients first, when nothing is selected", async () => {
+  it("returns the 10 newest recipes when nothing is selected", async () => {
     const results = await post([]);
-    expect(results).toHaveLength(10);
-    const counts = results.map((r) => r.ingredients.length);
-    expect(counts).toEqual([...counts].sort((a, b) => b - a));
+    const newest = await sql`
+      SELECT recipe_id FROM recipes WHERE NOT is_deleted ORDER BY created_on DESC, recipe_id DESC LIMIT 10`;
+    expect(results.map((r) => r.recipeId)).toEqual(newest.map((r) => r.recipe_id));
   });
 
   it("returns ingredient costs as numbers", async () => {
