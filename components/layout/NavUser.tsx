@@ -30,12 +30,13 @@ import {
 } from "@/components/ui/sidebar"
 import { useUser } from "../providers"
 import { Button } from "../ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 
 export function NavUser() {
-  const { isMobile } = useSidebar();
+  const { isMobile, state } = useSidebar();
   const { user, logout } = useUser();
   const path = usePathname();
 
@@ -45,13 +46,20 @@ export function NavUser() {
       return null;
     }
 
+    // Collapsed to icons: just the login icon, with the label as a tooltip (like the sidebar's tabs).
+    // The group-data classes come from the sidebar, so the layout switches without waiting for JS.
     return (
-      <Button asChild className="w-full">
-        <Link href="/login">
-          <LogIn />
-          Log In
-        </Link>
-      </Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button asChild className="w-full group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0">
+            <Link href="/login" aria-label="Log In">
+              <LogIn />
+              <span className="group-data-[collapsible=icon]:hidden">Log In</span>
+            </Link>
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="right" hidden={state !== "collapsed" || isMobile}>Log In</TooltipContent>
+      </Tooltip>
     )
   }
 

@@ -14,8 +14,8 @@ interface GuestFavoritesProps {
 }
 
 /**
- * Favorites page for guests. Their favorites live in localStorage, which the server can't see,
- * so this sends the list to a server action to load the recipes.
+ * Favorites page for guests. Their favorites live in localStorage, which the server can't see.
+ * Sends the list to a server action to load the recipes.
  */
 export function GuestFavorites({ page, sort }: GuestFavoritesProps) {
     const { guestFavorites, ready } = useFavorites();
