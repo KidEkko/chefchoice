@@ -2,12 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 
-// A small wrapper around localStorage that React components can subscribe to. Written for guest
-// favorites, and meant to be reused for a guest pantry later.
+// A small wrapper around localStorage that React components can subscribe to. Written for guest favorites and pantry
 //
-// useSyncExternalStore (rather than useState + useEffect) is React's tool for reading outside state:
-// every component sees the same value, writes in one tab show up in other tabs (the "storage" event),
-// and the server render uses getServerSnapshot, so hydration doesn't mismatch.
+// Uses useSyncExternalStore instead of useState + useEffect for reading outside state
+// Server render uses getServerSnapshot, so hydration doesn't mismatch.
 
 const CHANGE_EVENT = "chefchoice:local-store";
 

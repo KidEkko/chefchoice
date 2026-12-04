@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { GetFavoriteIds, MergeGuestFavorites, SetFavorite } from "@/lib/actions/favorites";
 import { GUEST_FAVORITES_KEY, MAX_GUEST_FAVORITES, parseGuestFavorites, type GuestFavorite } from "@/utils/favorites";
@@ -18,12 +10,9 @@ import { readStored, useHydrated, useStoredString, writeStored } from "./localSt
 export interface FavoritesContextType {
   isFavorite: (recipeId: number) => boolean;
   toggle: (recipeId: number) => void;
-  /** True when there's no logged-in user, so favorites live in this browser only. */
-  isGuest: boolean;
-  /** A guest's favorites, newest first. Empty for logged-in users. */
+  isGuest: boolean; // Used for users that do not have an account
   guestFavorites: GuestFavorite[];
-  /** False until the browser's saved favorites have been read (always false during the server render). */
-  ready: boolean;
+  ready: boolean; // Loading state variable
 }
 
 const FavoritesContext = createContext<FavoritesContextType | undefined>(undefined);
@@ -37,7 +26,7 @@ export function useFavorites(): FavoritesContextType {
 }
 
 /**
- * Favorites for everyone: logged-in users' live in the database, guests' in localStorage.
+ * Favorites for everyone: logged-in users' live in the DB, guests' in localStorage.
  * When a guest logs in or signs up, their localStorage favorites are merged into the account and cleared.
  */
 export function FavoritesProvider({ children }: { children?: ReactNode }) {
@@ -52,8 +41,7 @@ export function FavoritesProvider({ children }: { children?: ReactNode }) {
   const [accountIds, setAccountIds] = useState<ReadonlySet<number>>(() => new Set());
   const [accountReady, setAccountReady] = useState(false);
 
-  // Switching accounts (or logging out) drops the previous user's favorites right away, during render,
-  // rather than showing them until the new list arrives
+  // Switching accounts (or logging out) drops the previous user's favorites right away during render instead of showing while the new favorites are found
   const [loadedFor, setLoadedFor] = useState(userId);
   if (loadedFor !== userId) {
     setLoadedFor(userId);
@@ -64,7 +52,10 @@ export function FavoritesProvider({ children }: { children?: ReactNode }) {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    (async () => {
+
+    // useEffect cannot be async, so we need to define an async function within useEffect and call it
+    // this function must be async due to potential DB query 
+    async function loadFavorites() {
       try {
         // Read storage directly: the effect needs what's saved now, not what the last render saw
         const pending = parseGuestFavorites(readStored(GUEST_FAVORITES_KEY));
@@ -81,7 +72,9 @@ export function FavoritesProvider({ children }: { children?: ReactNode }) {
       } catch (error) {
         console.error("Failed to load favorites:", error);
       }
-    })();
+    }
+
+    loadFavorites();
     return () => {
       cancelled = true;
     };
@@ -91,9 +84,11 @@ export function FavoritesProvider({ children }: { children?: ReactNode }) {
     if (!userId) {
       // Newest first, so the stored order is also the "recently favorited" order
       const current = parseGuestFavorites(readStored(GUEST_FAVORITES_KEY));
+
       const next = current.some((g) => g.id === recipeId)
         ? current.filter((g) => g.id !== recipeId)
         : [{ id: recipeId, at: new Date().toISOString() }, ...current].slice(0, MAX_GUEST_FAVORITES);
+
       writeStored(GUEST_FAVORITES_KEY, JSON.stringify(next));
       return;
     }
@@ -106,7 +101,9 @@ export function FavoritesProvider({ children }: { children?: ReactNode }) {
       else next.delete(recipeId);
       return next;
     };
+
     setAccountIds(apply(favorite));
+    
     SetFavorite(recipeId, favorite)
       .then((ok) => {
         if (!ok) throw new Error("Not saved");

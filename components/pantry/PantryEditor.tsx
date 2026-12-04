@@ -30,6 +30,8 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
     const [draft, setDraft] = useState<Ingredient[]>(() => pantry?.ingredients ?? []);
     const [dirty, setDirty] = useState(false);
     const [query, setQuery] = useState("");
+    // Whether the suggestions show: closed when focus leaves the search area (clicking away, tabbing out)
+    const [searchOpen, setSearchOpen] = useState(false);
     const [status, setStatus] = useState<Status>("idle");
     const [error, setError] = useState("");
     // Removals wait for Save: the row stays, crossed out, so it's clear nothing is gone until then
@@ -131,22 +133,38 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                 </Alert>
             )}
 
-            {/* Add ingredient search */}
-            <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search Ingredients to Add..."
-                    aria-label="Search ingredients to add"
-                    className={cn("pl-9", RAISED_SURFACE)}
-                />
-                {suggestions.length > 0 && (
+            {/* Add ingredient search. Focus moving between the box and its suggestions keeps the list open;
+                focus leaving the whole area closes it. */}
+            <div
+                className="relative"
+                onFocus={() => setSearchOpen(true)}
+                onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) setSearchOpen(false);
+                }}
+            >
+                <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                    <Input
+                        value={query}
+                        onChange={(e) => {
+                            setQuery(e.target.value);
+                            setSearchOpen(true);
+                        }}
+                        onKeyDown={(e) => e.key === "Escape" && setSearchOpen(false)}
+                        placeholder="Search Ingredients to Add..."
+                        aria-label="Search ingredients to add"
+                        className={cn("pl-9", RAISED_SURFACE)}
+                    />
+                </div>
+                {searchOpen && suggestions.length > 0 && (
                     <ul className="absolute z-10 mt-1 w-full overflow-hidden rounded-md border bg-popover shadow-md">
                         {suggestions.map((ing) => (
                             <li key={ing.ingredientId}>
                                 <button
                                     type="button"
+                                    // Some browsers (Safari) don't focus a button on click, so the box would
+                                    // lose focus and close the list before the click lands. Keep focus put.
+                                    onMouseDown={(e) => e.preventDefault()}
                                     onClick={() => add(ing)}
                                     className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
                                 >
@@ -156,7 +174,7 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                         ))}
                     </ul>
                 )}
-                {query.trim() && suggestions.length === 0 && (
+                {searchOpen && query.trim() && suggestions.length === 0 && (
                     <p className="mt-1 text-sm text-muted-foreground">No matching ingredients to add.</p>
                 )}
             </div>

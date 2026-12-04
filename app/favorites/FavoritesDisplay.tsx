@@ -7,14 +7,7 @@ import { ArrowUpDown, Heart, Info } from "lucide-react";
 import { cn } from "cn";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { RecipePagination } from "@/components/recipe/RecipePagination";
@@ -22,43 +15,46 @@ import { Recipe } from "@/utils/types";
 import { RAISED_SURFACE } from "@/utils/constants";
 import { FAVORITE_SORT_LABELS, type FavoriteSortOption } from "./params";
 
+const CURRENT_PAGE = "/favorites"
+
 interface FavoritesDisplayProps {
     recipes: Recipe[];
     currentPage: number;
     totalPages: number;
     totalRecipes: number;
-    currentSort: FavoriteSortOption;
-    /** Favorites are only in this browser: shows the "make an account" note. */
-    isGuest?: boolean;
-    /** Still loading a guest's favorites: shows placeholder cards. */
-    loading?: boolean;
+    currentSort: FavoriteSortOption; 
+    isGuest?: boolean; // Non-users are allowed to have favorites.
+    loading?: boolean; // Used when loading a user's cards.
 }
 
 /**
- * The favorites grid: the recipes page layout with a sort menu but no filters.
+ * Uses a layout like the recipes page with a sort menu but no filters.
  * Unfavoriting a recipe here empties its heart but leaves the card, so a mistaken click can be undone.
- * It's gone the next time the page loads.
  */
 export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipes, currentSort, isGuest, loading }: FavoritesDisplayProps) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const [isPending, startTransition] = useTransition();
 
+    // When a user updates their sorting, this will rerender the page with the new query string
     const updateSort = (sort: string) => {
         const params = new URLSearchParams(searchParams.toString());
         if (sort === "favorited") params.delete("sort");
         else params.set("sort", sort);
+
         params.delete("page");
         const qs = params.toString();
-        startTransition(() => router.push(qs ? `/favorites?${qs}` : "/favorites"));
+        startTransition(() => router.push(qs ? `${CURRENT_PAGE}?${qs}` : CURRENT_PAGE));
     };
 
+    // Users can have any number of favorites, so we need a way to determine what page they're on
     const buildPageUrl = (page: number) => {
         const params = new URLSearchParams(searchParams.toString());
-        if (page === 1) params.delete("page");
+        if (page === 1) params.delete("page"); // Page 1 doesn't need a query parameter
         else params.set("page", page.toString());
+        
         const qs = params.toString();
-        return qs ? `/favorites?${qs}` : "/favorites";
+        return qs ? `${CURRENT_PAGE}?${qs}` : CURRENT_PAGE;
     };
 
     return (
@@ -98,15 +94,16 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                         <p>
                             Your favorites are saved in this browser only.{" "}
                             <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
-                            {" "}or{" "}
+                            {" "} or {" "}
                             <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
-                            {" "}to keep them on any device. They&apos;ll be added to your account automatically.
+                            {" "} to keep them on any device. They&apos;ll be added to your account automatically.
                         </p>
                     </AlertDescription>
                 </Alert>
             )}
 
             <div className={cn("flex flex-col gap-6 transition-opacity", isPending && "opacity-60")} aria-busy={isPending || loading}>
+                {/* If loading a user's favorites, display a skeleton for them to see loading is occurring */}
                 {loading ? (
                     <div className="grid gap-6 sm:grid-cols-2">
                         {Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-[4/3] w-full rounded-xl" />)}

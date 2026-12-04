@@ -89,4 +89,35 @@ describe("PantryEditor", () => {
     render(<PantryEditor ingredients={ingredients} />);
     expect(screen.queryByText(/saved in this browser only/)).not.toBeInTheDocument();
   });
+
+  describe("add-ingredient search", () => {
+    const box = () => screen.getByRole("textbox", { name: "Search ingredients to add" });
+
+    it("closes the suggestions when clicking away, and reopens them on focus", async () => {
+      render(<PantryEditor ingredients={ingredients} />);
+      await userEvent.type(box(), "mil");
+      expect(screen.getByRole("button", { name: /Milk/ })).toBeInTheDocument();
+
+      await userEvent.click(document.body);
+      expect(screen.queryByRole("button", { name: /Milk/ })).not.toBeInTheDocument();
+
+      await userEvent.click(box());
+      expect(screen.getByRole("button", { name: /Milk/ })).toBeInTheDocument();
+    });
+
+    it("closes the suggestions with Escape", async () => {
+      render(<PantryEditor ingredients={ingredients} />);
+      await userEvent.type(box(), "mil{Escape}");
+      expect(screen.queryByRole("button", { name: /Milk/ })).not.toBeInTheDocument();
+    });
+
+    it("stays open while tabbing from the box into the suggestions", async () => {
+      render(<PantryEditor ingredients={ingredients} />);
+      await userEvent.type(box(), "mil");
+      await userEvent.tab();
+      expect(screen.getByRole("button", { name: /Milk/ })).toHaveFocus();
+      await userEvent.keyboard("{Enter}");
+      expect(screen.getByRole("spinbutton", { name: "Milk amount" })).toBeInTheDocument();
+    });
+  });
 });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import type { Pantry, Recipe } from "@/utils/types";
@@ -142,6 +142,12 @@ describe("RecipeCard", () => {
       favorites.ids = new Set([12]);
       render(<RecipeCard recipe={makeRecipe()} />);
       expect(heart()).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("explains itself in a tooltip", async () => {
+      render(<RecipeCard recipe={makeRecipe()} />);
+      act(() => heart().focus());
+      expect(await screen.findByRole("tooltip")).toHaveTextContent("Add to Favorites");
     });
 
     it("toggles the favorite, and isn't inside the card's link", async () => {

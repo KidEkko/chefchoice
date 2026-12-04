@@ -1,20 +1,17 @@
-"use client" // Error boundaries must be Client Components
+"use client" 
 
 /**
- * Error page. Next.js shows this in place of any page that throws while rendering, inside the normal
- * layout (sidebar and header stay, so the user can still navigate away). Styled like not-found.tsx.
- *
- * Errors in the root layout itself aren't caught here; that would need app/global-error.tsx.
+ * Error page shown in case of errors during rendering.
+ * Allows user to try reloading the page
  */
+
 import { useEffect, useTransition } from "react";
 import Link from "next/link";
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ErrorPageProps {
-    /** In production, errors from Server Components arrive with a generic message and a digest instead. */
-    error: Error & { digest?: string };
-    /** Re-fetches and re-renders the page. Replaces this screen if it works the second time. */
+    error: Error & { digest?: string }; // Shape of errors in Server Components
     retry: () => void;
 }
 
@@ -44,7 +41,10 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
                     <Link href="/recipes">Browse Recipes</Link>
                 </Button>
             </div>
-            {/* The digest matches the error in the server logs, so a bug report can point to the right entry */}
+            {/* 
+                The digest matches the error in the server logs, so a bug report can point to the right entry.
+                Useful for users to report errors in a scaled up version of the website. 
+            */}
             {error.digest && (
                 <p className="text-xs text-muted-foreground">
                     Error ID: <code className="font-mono">{error.digest}</code>
