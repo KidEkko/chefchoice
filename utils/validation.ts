@@ -4,7 +4,7 @@ import { ApiError } from "@/utils/types/api";
 export const USERNAME_MIN = 4;
 export const PASSWORD_MIN = 8;
 
-// Deliberately loose: something@something.something, no spaces. The real check is that the user can log in.
+// Deliberately loose. We don't currently validate emails, so there's no need for complicated Regex
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface NewUserInput {

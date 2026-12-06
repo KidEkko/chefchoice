@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { PATHS } from "@/utils/constants";
 
 export default function NotFound() {
     return (
@@ -13,10 +14,10 @@ export default function NotFound() {
             <p className="text-muted-foreground">We couldn&apos;t find what you were looking for.</p>
             <div className="flex gap-3">
                 <Button asChild>
-                    <Link href="/">Go Home</Link>
+                    <Link href={PATHS.HOME}>Go Home</Link>
                 </Button>
                 <Button asChild variant="outline">
-                    <Link href="/recipes">Browse Recipes</Link>
+                    <Link href={PATHS.RECIPES}>Browse Recipes</Link>
                 </Button>
             </div>
         </main>

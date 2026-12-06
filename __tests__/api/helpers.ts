@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-/** Builds a JSON POST request the way the client's request() helper sends it */
+// Builds a JSON POST request the way the client's request() helper sends it
 export function jsonRequest(body: unknown): Request {
   return new Request("http://localhost/api/test", {
     method: "POST",
@@ -11,7 +11,7 @@ export function jsonRequest(body: unknown): Request {
 
 export const testUser = { id: 7, username: "tester", email: "tester@example.com" };
 
-/** Shared fake for @/lib/session: tests set verifySession's return value per case */
+// Shared fake for @/lib/session: tests set verifySession's return value per case
 export const sessionMock = {
   verifySession: vi.fn(),
   createSession: vi.fn(),

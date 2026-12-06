@@ -28,6 +28,7 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Show a temporary skeleton while the pantry recommender makes its query */}
       <Suspense fallback={<PantryRecommenderSkeleton />}>
         <PantryRecommenderWrapper />
       </Suspense>
@@ -49,11 +50,15 @@ export default function Home() {
   );
 }
 
+// Wrapper function for Recommender
+// Recommender needs to use client functions like useState
+// So a wrapper that can call server functions is required
 async function PantryRecommenderWrapper() {
   const ingredients = await GetIngredients();
   return <PantryRecommender ingredients={ingredients} />;
 }
 
+// Skeleton of recommender shown while the above wrapper queries for ingredients
 function PantryRecommenderSkeleton() {
   return (
     <div className="animate-pulse space-y-4">

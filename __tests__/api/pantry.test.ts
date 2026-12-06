@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetSql, sqlMatching, whenSql } from "../mocks/sql";
+import { resetSql, sqlMatching, whenSql } from "@/__tests__/mocks/sql";
 import { jsonRequest, sessionMock, testUser } from "./helpers";
 import { POST as updatePantry } from "@/app/api/updatePantry/route";
 import { POST as createPantry } from "@/app/api/createPantry/route";
@@ -18,7 +18,7 @@ beforeEach(() => {
   whenSql(/WITH pantry AS/, [{ pantry_id: 42 }]);
 });
 
-/** The single replace statement, with its values split out by meaning */
+// The single replace statement, with its values split out by meaning
 function replaceCall() {
   const calls = sqlMatching(/WITH pantry AS/);
   if (!calls.length) return undefined;

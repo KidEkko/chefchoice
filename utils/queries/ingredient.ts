@@ -4,13 +4,12 @@ import { Ingredient, IngredientRow, IngredientRowsToIngredient } from "@/utils/t
 
 /**
  * Fetches every ingredient in the database (used by the home page picker and the pantry editor).
- * The ingredients table is small and rarely changes, so the whole table is fetched and
- * cached for hours via `'use cache'` (requires `cacheComponents` in next.config.ts).
+ * The ingredients table is small and rarely changes, so the whole table is fetched and cached for hours
  * Returns an empty list on DB failure so the pages still render.
  */
 export async function GetIngredients(): Promise<Ingredient[]> {
   'use cache'
-  cacheLife('hours')
+  cacheLife('hours');
 
   try {
     // cost::float8 because the Neon driver returns numeric columns as strings

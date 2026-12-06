@@ -20,12 +20,13 @@ export class ChefResponse {
     this.response.headers.set(name, value);
   }
 
-  // toBody() is needed: Error.message isn't enumerable, so JSON.stringify(err) would drop it
+  // Use toBody since Error.message isn't enumerable. Prevents a drop on JSON.stringify(err)
   setError(err: ApiError) {
     this.setData(err.toBody());
     this.status = err.status || 500;
   }
 
+  // Add common Verce caching headers when we want to cache a response
   cacheResponse(age: number) {
     this.setHeader("Vercel-CDN-Cache-Control", `max-age=${age}`);
     this.setHeader("CDN-Cache-Control", `max-age=${age}`);
@@ -33,7 +34,9 @@ export class ChefResponse {
   }
 
   DataResponse() {
-    !!this.data && this.setHeader("Content-Type", "application/json");
+    // If we're returning Data, it's going to be in JSON format
+    // A more detailed version would involve explicit functions to set what content type we're returning, but this website does not need it
+    !!this.data && this.setHeader("Content-Type", "application/json"); 
 
     return new Response(JSON.stringify(this.data), {
       status: this.status,
@@ -51,12 +54,13 @@ export async function GenericHandler(req: Request, handler: Handler, process: st
   try {
     await handler(req, Resp);
   } catch (err) {
-    console.log(err)
-    // ApiErrors carry a status and a user-facing message. Anything else (a failed query, a bug) becomes a
+    console.log(err);
+    // ApiErrors carry a status and a user-facing message. Anything else becomes a
     // generic 500, so the client sees a failure and internal details aren't sent to it.
     Resp.setError(err instanceof ApiError ? err : new ApiError(ErrorMessages.Server.GENERIC, { status: 500 }));
   }
 
+  // Track the runtime for troubleshooting if a query takes longer than it should
   console.timeEnd(`${process}`);
   return await Resp.DataResponse();
 }

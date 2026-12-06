@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Placeholder shaped like RecipeCard (image, title and heart, details, progress bar, chips) for loading screens. */
+// Placeholder shaped like RecipeCard (image, title and heart, details, progress bar, chips) for loading screens.
 export function RecipeCardSkeleton() {
     return (
         <Card className="h-full overflow-hidden pt-0">

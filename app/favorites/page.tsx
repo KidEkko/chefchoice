@@ -12,8 +12,10 @@ export default async function FavoritesPage({ searchParams }: { searchParams: Pr
     const { page, offset, sort, sortClause } = parseFavoriteListParams(await searchParams);
     const user = await verifySession();
 
+    // Only users will need a DB Query
     if (!user) return <GuestFavorites page={page} sort={sort} />;
 
+    // Now that we know we have a user, we can safely query with their ID
     const { recipes, totalRecipes, totalPages } = await GetFavoriteRecipesPage({ userId: user.id }, sortClause, offset);
     return (
         <FavoritesDisplay

@@ -1,10 +1,10 @@
 import { sql } from "@/lib/db";
-import { RecipeRow } from "@/utils/types/recipe";
-import { RowsToRecipes } from "@/utils/types/recipe";
+import { RecipeRow, RowsToRecipes } from "@/utils/types/recipe";
 import { INGREDIENTS_SUBQUERY } from "@/utils/queries/recipe";
 import { GetRecipeIngredients } from "@/utils/queries/ingredient";
 import { RecipesDisplay } from "./RecipesDisplay";
-import { containsPattern, parseRecipeListParams, RecipePageParams, RECIPES_PER_PAGE } from "./params";
+import { containsPattern, parseRecipeListParams, RecipePageParams } from "./params";
+import { RECIPES_PER_PAGE } from "@/utils/params";
 
 export default async function RecipesPage({ searchParams }: RecipePageParams) {
     // Validated params: page >= 1, sort/difficulty limited to known options, ingredient ids are

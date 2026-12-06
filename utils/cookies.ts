@@ -1,3 +1,4 @@
+// Generic Cookie object
 export interface CookieOptions {
   secure: boolean;
   sameSite: "none" | "strict";

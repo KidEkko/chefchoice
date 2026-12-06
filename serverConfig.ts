@@ -1,17 +1,8 @@
-export const Paths = Object.freeze({
-    HOME: "/",
-    LOGIN: "/login",
-    PROFILE: "/profile",
-    PANTRY: "/pantry",
-    FAVORITES: "/favorites",
-    NOT_FOUND: "/404",
-});
-
-
 export const ErrorMessages = Object.freeze({
     // Authentication & Authorization
     Auth: {
         INVALID_CREDENTIALS: "Incorrect Email or Password",
+        INVALID_PASSWORD: "Incorrect Password",
         INVALID_SESSION: "Session is invalid. Please log in again.",
         LOGIN_FAILED: "Failed to log in. Please check your credentials and try again.",
         SIGNUP_FAILED: "Failed to create account. Please try again.",
@@ -53,6 +44,8 @@ export const ErrorMessages = Object.freeze({
     // User Update Errors
     User: {
         UPDATE_FAILED: "Unable to update. Please try again later.",
+        PASSWORD_UPDATE_FAILED: "Failed to update password",
+        UNEXPECTED_ERROR: "An unexpected error occurred",
     },
 
     // Generic/Server Errors (Internal)

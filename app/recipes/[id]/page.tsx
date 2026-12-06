@@ -6,6 +6,7 @@ import { RecipeDisplay } from "./RecipeDisplay";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import Link from "next/link";
+import { PATHS } from "@/utils/constants";
 
 interface RecipePageParams {
     params: Promise<{id: string}>;
@@ -21,8 +22,7 @@ export default async function RecipePage({ params, searchParams }: RecipePagePar
         ? ingredientIds.split(',').map(Number).filter(n => !isNaN(n))
         : [];
 
-    // Only the data fetch goes in try/catch. Building JSX inside it is misleading, because
-    // render errors happen later and the catch can't see them (error.tsx handles those).
+    // Only the data fetch goes in try/catch. On error: show an error component instead of the page
     let recipeRow: RecipeRow | undefined;
     try {
         const recipes = (await sql`
@@ -40,7 +40,7 @@ export default async function RecipePage({ params, searchParams }: RecipePagePar
         return <RecipeError />;
     }
 
-    // notFound() works by throwing, so it must also stay outside the try/catch
+    // notFound() works by throwing, so it can't be in the try/catch
     if (!recipeRow) {
         notFound();
     }
@@ -52,6 +52,7 @@ export default async function RecipePage({ params, searchParams }: RecipePagePar
     return <RecipeDisplay recipe={RowToRecipe(recipeRow)} userIngredientIds={userIngredientIds} />;
 }
 
+// Error component with a basic redirect option to go back to the recipes page
 function RecipeError() {
     return (
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">
@@ -63,7 +64,7 @@ function RecipeError() {
                 </AlertDescription>
             </Alert>
             <div className="flex justify-center">
-                <Link href="/recipes" className="text-primary hover:underline">
+                <Link href={PATHS.RECIPES} className="text-primary hover:underline">
                     ← Back to Recipes
                 </Link>
             </div>
@@ -71,6 +72,9 @@ function RecipeError() {
     );
 }
 
+// We have a component specifically for deleted recipes.
+// Small QoL that helps users know they aren't crazy if their recipe doesn't exist anymore
+// Rare use case, but still nice to have
 function RecipeDeleted() {
     return (
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8">

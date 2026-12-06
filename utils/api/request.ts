@@ -1,5 +1,5 @@
 import { ErrorMessages } from "@/serverConfig"; 
-import { ApiError, ApiErrorBody } from "../types/api";
+import { ApiError, ApiErrorBody } from "@/utils/types/api";
 
 export type ApiResult<T> =
   | { ok: true; data: T }
@@ -8,15 +8,21 @@ export type ApiResult<T> =
 // Params for GET requests built into a query string
 export type QueryParams = Record<string, string | number | boolean>;
 
+// Basic Endpoint construction function
 function getAPICall(endpoint: string): string {
   return `${window.location.origin}/api/${endpoint}`;
 }
 
+// Create query parameters for an API call
+// Maps Key/Value pairs to x=y format and joins them with & symbol
 function attachQueryParams(endpoint: string, params: QueryParams): string {
     const queries: string[] = Object.entries(params).map((key) => `${key[0]}=${key[1]}`)
     return `${endpoint}?${queries.join("&")}`
 }
 
+// Generic Fetch function to call an endpoint with optional parameters and headers
+// Will attach query params if they exist via constructor function
+// Headers can just be optionall put into the fetch function
 async function genericFetch(endpoint: string, params?: QueryParams, headers?: RequestInit): Promise<Response> {
     if (!!params) endpoint = attachQueryParams(endpoint, params)
     return await fetch(getAPICall(endpoint), headers);

@@ -1,5 +1,5 @@
 import { ChefResponse, GenericHandler } from "@/utils/api/response";
-import { verifySession } from "@lib/session";  
+import { verifySession } from "@/lib/session";  
 import { ApiError, User, UserAuthRow } from "@/utils/types";
 import { ErrorMessages } from "@/serverConfig";
 import { sql } from "@/lib/db";
@@ -30,17 +30,13 @@ async function updateUser(req: Request, resp: ChefResponse) {
     // Check if email is already taken by another user
     if (email !== userInfo.email) {
         const emailCheck = await sql`SELECT user_id FROM users WHERE email = ${email} AND user_id != ${session.id}`;
-        if (emailCheck.length > 0) {
+        if (emailCheck.length > 0) 
             throw new ApiError(ErrorMessages.Auth.EMAIL_IN_USE, { status: 400 });
-        }
+        
     }
 
     // Update user
-    await sql`
-        UPDATE users
-        SET username = ${username}, email = ${email}
-        WHERE user_id = ${session.id}
-    `;
+    await sql`UPDATE users SET username = ${username}, email = ${email} WHERE user_id = ${session.id}`;
 
     resp.setData({ username, email });
     return;

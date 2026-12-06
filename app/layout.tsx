@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
-import { cn } from "@/lib/utils";
+import { cn } from "cn";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/Sidebar";
@@ -27,10 +27,8 @@ export const metadata: Metadata = {
   description: "Pick what you have, and we'll choose what's for dinner.",
 };
 
-// The layout reads the session cookie (GetUserWithToken) at the top level, which Cache Components
-// can't prerender. `instant = false` lets every route block on that request instead of failing the build.
-// Better long-term fix: pass a user *promise* into UserProvider inside a <Suspense> and unwrap it with use()
-// (see node_modules/next/dist/docs/01-app/02-guides/authentication-with-cache-components.md).
+// The layout reads the session cookie (GetUserWithToken) at the top level, which Cache Components can't prerender.
+// This is a basic fix for a basic version of the website.
 export const instant = false;
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

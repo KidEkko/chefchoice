@@ -1,9 +1,8 @@
-// server-only (not "use server"): these helpers sign and read session tokens, so they must never be
-// exposed as callable server actions. Importing this file from a client component is a build error.
+// Uses server-only to prevent clients from trying to access cookies or encryption/decryption
 import "server-only";
 
 import { SignJWT, type JWTPayload, jwtVerify } from "jose";
-import { CookieString } from "@util/constants";
+import { CookieString } from "@/utils/constants";
 import { cookies } from "next/headers";
 import { secureCookie } from "@/utils/cookies";
 import { User } from "@/utils/types/user";
@@ -45,8 +44,6 @@ const WEEK_IN_SECONDS: number = 60 * 60 * 24 * 7;
 
 // Current session format: { id, username, email }
 export async function createSession(session: User) {
-  // Only these fields go in the token: it's signed, not encrypted, so anyone with the cookie can read it.
-  // Picking them here also strips the password hash from older tokens when they're renewed.
   const { id, username, email } = session;
   const token = await encrypt({ id, username, email });
 

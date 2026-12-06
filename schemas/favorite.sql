@@ -1,5 +1,5 @@
--- Recipes a user has hearted. Guests keep theirs in localStorage until they log in or sign up,
--- when they're merged in here (see components/providers/favorites.tsx).
+-- Recipes a user has hearted.
+-- When one user_id or recipe_id is removed, then we also don't need their other rows
 CREATE TABLE favorites (
   user_id integer not null references users on delete cascade,
   recipe_id integer not null references recipes on delete cascade,

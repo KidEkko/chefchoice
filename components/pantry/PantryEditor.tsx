@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { usePantry } from "@/components/providers";
-import { NormalString, RAISED_SURFACE } from "@/utils/constants";
+import { PATHS, RAISED_SURFACE } from "@/utils/constants";
+import { toSentenceCase } from "@/utils/strings";
 import { cn } from "cn";
 import { Ingredient, Pantry } from "@/utils/types";
 
 type Status = "idle" | "saving" | "saved" | "error";
 
-/** Max search suggestions shown at once, to keep the dropdown short */
+// Max search suggestions shown at once, to keep the dropdown short
 const MAX_SUGGESTIONS = 8;
 
 /**
@@ -28,12 +29,12 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
     const { pantry, save: savePantry, isGuest } = usePantry();
 
     const [draft, setDraft] = useState<Ingredient[]>(() => pantry?.ingredients ?? []);
-    const [dirty, setDirty] = useState(false);
-    const [query, setQuery] = useState("");
+    const [dirty, setDirty] = useState<boolean>(false);
+    const [query, setQuery] = useState<string>("");
     // Whether the suggestions show: closed when focus leaves the search area (clicking away, tabbing out)
     const [searchOpen, setSearchOpen] = useState(false);
     const [status, setStatus] = useState<Status>("idle");
-    const [error, setError] = useState("");
+    const [error, setError] = useState<string>("");
     // Removals wait for Save: the row stays, crossed out, so it's clear nothing is gone until then
     const [removedIds, setRemovedIds] = useState<ReadonlySet<number>>(() => new Set());
 
@@ -124,9 +125,9 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                     <AlertDescription>
                         <p>
                             Your pantry is saved in this browser only.{" "}
-                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
+                            <Link href={PATHS.SIGNUP} className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
                             {" "}or{" "}
-                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
+                            <Link href={PATHS.LOGIN} className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
                             {" "}to keep it on any device. It&apos;ll be added to your account automatically.
                         </p>
                     </AlertDescription>
@@ -168,7 +169,7 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
                                     onClick={() => add(ing)}
                                     className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-sm hover:bg-accent"
                                 >
-                                    <Plus className="size-4" aria-hidden /> {NormalString(ing.name)}
+                                    <Plus className="size-4" aria-hidden /> {toSentenceCase(ing.name)}
                                 </button>
                             </li>
                         ))}
@@ -239,15 +240,15 @@ export function PantryEditor({ ingredients }: { ingredients: Ingredient[] }) {
 interface PantryRowProps {
     ingredient: Ingredient;
     onChange: (patch: Partial<Ingredient>) => void;
-    /** Marked for removal: shown crossed out until the pantry is saved. */
+    // Marked for removal: shown crossed out until the pantry is saved.
     removed: boolean;
     onRemove: () => void;
     onUndo: () => void;
 }
 
-/** One pantry line: name plus optional amount / unit / note inputs */
+// One pantry line: name plus optional amount / unit / note inputs
 function PantryRow({ ingredient, removed, onChange, onRemove, onUndo }: PantryRowProps) {
-    const name = NormalString(ingredient.name);
+    const name = toSentenceCase(ingredient.name);
     return (
         <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">
             <span className="flex flex-col sm:w-40 sm:shrink-0">

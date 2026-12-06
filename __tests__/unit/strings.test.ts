@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toTitleCase } from "@/utils/titleCase";
+import { toSentenceCase, toTitleCase } from "@/utils/strings";
 
 describe("toTitleCase", () => {
   it.each([
@@ -29,5 +29,16 @@ describe("toTitleCase", () => {
 
   it("capitalizes after an opening quote", () => {
     expect(toTitleCase("‘saltfish’ fritters")).toBe("‘Saltfish’ Fritters");
+  });
+});
+
+describe("toSentenceCase", () => {
+  it("capitalizes only the first letter and lowercases the rest", () => {
+    expect(toSentenceCase("  CHICKEN breast ")).toBe("Chicken breast");
+    expect(toSentenceCase("easy")).toBe("Easy");
+  });
+
+  it("leaves empty text empty", () => {
+    expect(toSentenceCase("   ")).toBe("");
   });
 });

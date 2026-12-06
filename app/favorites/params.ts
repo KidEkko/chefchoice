@@ -1,7 +1,12 @@
-// Parsing for the /favorites search params. Same sorts as /recipes, plus "recently favorited" (the default).
-import { oneOf, parsePage, RECIPES_PER_PAGE, SORT_CLAUSES, SORT_LABELS, SORT_OPTIONS } from "@/app/recipes/params";
+// Parsing for favorites page search params. 
+// Uses the same sorts as recipes, with a default of "recently favorited" 
+import { oneOf, parsePage, RECIPES_PER_PAGE, SORT_CLAUSES, SORT_LABELS, SORT_OPTIONS } from "@/utils/params";
 
-export const FAVORITE_SORT_OPTIONS = ["favorited", ...SORT_OPTIONS] as const;
+// Default sort for favorites
+export const FAVORITED_SORT = "favorited";
+
+// export as const so explicit type is known for importing
+export const FAVORITE_SORT_OPTIONS = [FAVORITED_SORT, ...SORT_OPTIONS] as const;
 export type FavoriteSortOption = (typeof FAVORITE_SORT_OPTIONS)[number];
 
 export const FAVORITE_SORT_LABELS: Readonly<Record<FavoriteSortOption, string>> = {
@@ -30,8 +35,9 @@ export interface FavoriteListParams {
   sortClause: string;
 }
 
+// Parse Favorites search parameters
 export function parseFavoriteListParams(params: FavoritesPageSearchParams): FavoriteListParams {
   const page = parsePage(params.page);
-  const sort = oneOf(FAVORITE_SORT_OPTIONS, params.sort, "favorited");
+  const sort = oneOf(FAVORITE_SORT_OPTIONS, params.sort, FAVORITED_SORT);
   return { page, offset: (page - 1) * RECIPES_PER_PAGE, sort, sortClause: FAVORITE_SORT_CLAUSES[sort] };
 }

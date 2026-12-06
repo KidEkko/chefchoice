@@ -1,4 +1,11 @@
-// Title Case for recipe names, matching the rest of the site's labels ("Chilli Prawn Linguine").
+// Display formatting for ingredient and recipe names
+
+// Uppercases the first letter and lowercases the rest: "CHICKEN breast" → "Chicken breast". Used for ingredient names and difficulty
+export function toSentenceCase(s: string): string {
+  s = s.trim();
+  if (s.length === 0) return s;
+  return `${s[0].toUpperCase()}${s.slice(1).toLocaleLowerCase()}`;
+}
 
 /**
  * Words kept lowercase unless they start the name (or a part of it, like after "(" or "–"):
@@ -10,7 +17,7 @@ const SMALL_WORDS = new Set([
   "al", "con", "y", "di", "de", "del", "la", "le", "el", "bel", "en", "et",
 ]);
 
-/** Uppercases the first letter of a word part, keeping the rest as written ("BBQ", "Chick-Fil-A"). */
+// Uppercases the first letter of a word part, keeping the rest as written ("BBQ", "Chick-Fil-A").
 function capitalize(part: string): string {
   // Skip leading quotes/brackets so "‘saltfish’" becomes "‘Saltfish’"
   return part.replace(/^([^\p{L}\p{N}]*)(\p{L})/u, (_, lead: string, letter: string) => lead + letter.toUpperCase());

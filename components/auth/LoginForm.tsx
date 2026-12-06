@@ -1,26 +1,17 @@
 "use client"
 
-import { cn } from "@/lib/utils"
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { FormEvent, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useUser } from "@/components/providers"
 import { SubmitLogin } from "@/utils/api/endpoints"
+import { ErrorMessages } from "@/serverConfig"
+import { PATHS } from "@/utils/constants";
 
 interface LoginFormProps {
   className?: string;
@@ -29,17 +20,14 @@ interface LoginFormProps {
 export function LoginForm({ className }: LoginFormProps) {
   const router = useRouter();
   const { login } = useUser();
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-  });
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setError("")
-    setLoading(true)
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
 
     try {
       const result = await SubmitLogin({
@@ -53,11 +41,11 @@ export function LoginForm({ className }: LoginFormProps) {
       }
 
       login(result.data);
-      router.push("/")
+      router.push(PATHS.HOME);
     } catch (err: any) {
-      setError(err.message || "Failed to log in")
+      setError(err.message || ErrorMessages.Auth.LOGIN_FAILED);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
@@ -103,7 +91,7 @@ export function LoginForm({ className }: LoginFormProps) {
                 </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
-                  <Link href="/signup" className="underline underline-offset-4">
+                  <Link href={PATHS.SIGNUP} className="underline underline-offset-4">
                     Sign Up
                   </Link>
                 </FieldDescription>

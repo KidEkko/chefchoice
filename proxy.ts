@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { decrypt } from "@lib/session";
-import { CookieString } from "@util/constants";
-import { Paths } from "@/serverConfig";
+import { decrypt } from "@/lib/session";
+import { CookieString, PATHS } from "@/utils/constants";
 
 // Routes that require authentication. The pantry and favorites pages work for guests too
 // (saved in the browser), so only the profile needs an account.
-const protectedRoutes = [Paths.PROFILE];
+const protectedRoutes = [PATHS.PROFILE];
 
 export default async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
@@ -19,7 +18,7 @@ export default async function proxy(req: NextRequest) {
 
     // Redirect to login if no valid session
     if (!session?.username) {
-      return NextResponse.redirect(new URL(Paths.LOGIN, req.nextUrl));
+      return NextResponse.redirect(new URL(PATHS.LOGIN, req.nextUrl));
     }
   }
 

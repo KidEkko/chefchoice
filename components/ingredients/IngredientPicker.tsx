@@ -6,26 +6,23 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { NormalString } from "@/utils/constants";
+import { toSentenceCase } from "@/utils/strings";
 import { Ingredient } from "@/utils/types";
-import { Label } from "../ui/label";
+import { Label } from "@/components/ui/label";
 
 interface IngredientPickerProps {
     ingredients: Ingredient[];
-    /** Ids of ingredients in the user's saved pantry. They get their own section. */
-    pantryIds: ReadonlySet<number>;
+    pantryIds: ReadonlySet<number>; // Ingredients in the user's pantry get their own section
     selectedIds: ReadonlySet<number>;
     onToggle: (id: number, selected: boolean) => void;
-    /** Select every ingredient in the list that is currently visible (respects the search box). */
-    onSelectMany: (ids: number[]) => void;
-    /** Deselect the given ingredients (used to deselect the whole pantry). */
-    onDeselectMany: (ids: number[]) => void;
+    onSelectMany: (ids: number[]) => void; // Selects every ingredient currently in the list. Will respect the search box
+    onDeselectMany: (ids: number[]) => void; // Deselect pantry specifically in cases where a user doesn't want to do it themselves
     onClear: () => void;
 }
 
 // Fully controlled: the parent owns the selection so the recommend button and results can use it.
 export function IngredientPicker({ ingredients, pantryIds, selectedIds, onToggle, onSelectMany, onDeselectMany, onClear }: IngredientPickerProps) {
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState<string>("");
 
     const { pantry, others } = useMemo(() => {
         const q = query.trim().toLowerCase();
@@ -153,7 +150,7 @@ function IngredientRow({ ingredient, selected, onToggle }: RowProps) {
                     checked={selected}
                     onCheckedChange={(checked) => onToggle(ingredient.ingredientId, checked === true)}
                 />
-                {NormalString(ingredient.name)}
+                {toSentenceCase(ingredient.name)}
             </Label>
         </li>
     )

@@ -1,10 +1,10 @@
 import { sql } from "@/lib/db";
-import { RECIPES_PER_PAGE } from "@/app/recipes/params";
+import { RECIPES_PER_PAGE } from "@/utils/params";
 import { INGREDIENTS_SUBQUERY } from "@/utils/queries/recipe";
 import { Recipe, RecipeRow, RowsToRecipes } from "@/utils/types/recipe";
 import type { GuestFavorite } from "@/utils/favorites";
 
-/** Whose favorites to list: a logged-in user's (from the table) or a guest's (from localStorage). */
+// Whose favorites to list: a logged-in user's (from the table) or a guest's (from localStorage).
 export type FavoriteSource = { userId: number } | { guest: GuestFavorite[] };
 
 export interface FavoriteRecipesPage {
@@ -18,11 +18,7 @@ export interface FavoriteRecipesPage {
  * rows named "f", so the rest of the query and the sort clauses work the same either way.
  * sortClause must come from FAVORITE_SORT_CLAUSES (it goes through sql.unsafe).
  */
-export async function GetFavoriteRecipesPage(
-  source: FavoriteSource,
-  sortClause: string,
-  offset: number,
-): Promise<FavoriteRecipesPage> {
+export async function GetFavoriteRecipesPage(source: FavoriteSource, sortClause: string, offset: number ): Promise<FavoriteRecipesPage> {
   const favorites = "userId" in source
     ? sql`(SELECT recipe_id, created_on FROM favorites WHERE user_id = ${source.userId})`
     : sql`(SELECT * FROM unnest(

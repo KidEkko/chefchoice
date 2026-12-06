@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 import { sql } from "@/lib/db";
 import RecipesPage from "@/app/recipes/page";
-import { RECIPES_PER_PAGE } from "@/app/recipes/params";
+import { RECIPES_PER_PAGE } from "@/utils/params";
 import { POST as recommend } from "@/app/api/recommendRecipes/route";
 import type { Recipe } from "@/utils/types";
 import { CANONICAL_UNITS, normalizeAmount } from "@/utils/units";

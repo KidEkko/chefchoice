@@ -1,25 +1,16 @@
 "use client"
 
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import { FormEvent, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { useUser } from "@/components/providers"
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-} from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { CreateNewUser } from "@/utils/api/endpoints"
+import { ErrorMessages } from "@/serverConfig"
+import { PATHS } from "@/utils/constants";
 
 interface SignUpUser {
   username: string,
@@ -29,20 +20,20 @@ interface SignUpUser {
 }
 
 export function SignupForm() {
-  const router = useRouter()
-  const { login } = useUser()
+  const router = useRouter();
+  const { login } = useUser();
   const [formData, setFormData] = useState<SignUpUser>({
     username: "",
     email: "",
     password: "",
     confirmPassword: "",
   });
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    setError("")
+    e.preventDefault();
+    setError(null);
 
     if (formData.password.length < 8) {
       setError("Password must be at least 8 characters long.")
@@ -54,7 +45,8 @@ export function SignupForm() {
       return
     }
 
-    setLoading(true)
+    // Wait until validation to start loading
+    setLoading(true);
 
     try {
       const result = await CreateNewUser({
@@ -69,11 +61,11 @@ export function SignupForm() {
       }
 
       login(result.data);
-      router.push("/")
+      router.push(PATHS.HOME);
     } catch (err: any) {
-      setError(err.message || "Failed to create account.")
+      setError(err.message || ErrorMessages.Auth.SIGNUP_FAILED);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
   }
 
@@ -146,7 +138,7 @@ export function SignupForm() {
                 </Button>
                 <FieldDescription className="px-6 text-center">
                   Already have an account?{" "}
-                  <Link href="/login" className="underline underline-offset-4">
+                  <Link href={PATHS.LOGIN} className="underline underline-offset-4">
                     Sign In
                   </Link>
                 </FieldDescription>

@@ -5,13 +5,9 @@ import { verifySession } from "@/lib/session";
 import { parseFavoriteListParams } from "@/app/favorites/params";
 import { cleanGuestFavorites } from "@/utils/favorites";
 import { GetFavoriteRecipesPage, type FavoriteRecipesPage } from "@/utils/queries/favorites";
+import { MAX_ID_VAL, MIN_ID_VAL } from "@/utils/constants";
 
-// Server actions are public POST endpoints: the user always comes from the session cookie, and
-// every argument is checked, since a client can send anything.
-
-const isRecipeId = (id: unknown): id is number => Number.isInteger(id) && (id as number) > 0 && (id as number) <= 2_147_483_647;
-
-/** Ids of the logged-in user's favorite recipes. Empty when logged out. */
+// Ids of the logged-in user's favorite recipes. Empty when logged out.
 export async function GetFavoriteIds(): Promise<number[]> {
   const session = await verifySession();
   if (!session) return [];
@@ -25,7 +21,7 @@ export async function GetFavoriteIds(): Promise<number[]> {
  */
 export async function SetFavorite(recipeId: number, favorite: boolean): Promise<boolean> {
   const session = await verifySession();
-  if (!session || !isRecipeId(recipeId)) return false;
+  if (!session || !(recipeId >= MIN_ID_VAL && recipeId <= MAX_ID_VAL)) return false;
 
   if (favorite) {
     // Only live recipes can be favorited; a missing or deleted id inserts nothing
@@ -58,10 +54,12 @@ export async function MergeGuestFavorites(entries: unknown): Promise<boolean> {
   return true;
 }
 
-/** One page of a guest's favorites, which only the browser knows, so the client sends them along. */
+// One page of a guest's favorites, which only the browser knows, so the client sends them along.
 export async function GetGuestFavoritesPage(entries: unknown, sort: string, page: number): Promise<FavoriteRecipesPage> {
   const guest = cleanGuestFavorites(entries);
   const { sortClause, offset } = parseFavoriteListParams({ sort, page: String(page) });
+
   if (!guest.length) return { recipes: [], totalRecipes: 0, totalPages: 0 };
+  
   return GetFavoriteRecipesPage({ guest }, sortClause, offset);
 }

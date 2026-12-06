@@ -5,10 +5,8 @@ import {
   MAX_SEARCH_LENGTH,
   parseIngredientIds,
   parseRecipeListParams,
-  RECIPES_PER_PAGE,
-  SORT_CLAUSES,
-  SORT_OPTIONS,
 } from "@/app/recipes/params";
+import { RECIPES_PER_PAGE, SORT_CLAUSES, SORT_OPTIONS } from "@/utils/params";
 
 describe("parseRecipeListParams", () => {
   it("uses defaults when nothing is given", () => {

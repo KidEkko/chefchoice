@@ -25,12 +25,12 @@ export const sql = Object.assign(vi.fn(run), {
   unsafe: (s: string) => s,
 });
 
-/** Answer queries whose text matches `pattern` (checked in the order added) */
+// Answer queries whose text matches `pattern` (checked in the order added)
 export function whenSql(pattern: RegExp, result: Responder["result"]) {
   responders.push({ pattern, result });
 }
 
-/** Queries whose text matches `pattern` */
+// Queries whose text matches `pattern`
 export function sqlMatching(pattern: RegExp) {
   return sqlCalls.filter((c) => pattern.test(c.text));
 }

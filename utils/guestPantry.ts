@@ -1,18 +1,19 @@
 // Guest pantries: what's kept in localStorage before a user has an account. Shared by the pantry
 // provider and the merge server action, which both clean the list since localStorage can hold anything.
 import type { Ingredient } from "@/utils/types";
+import { MAX_ID_VAL, MIN_ID_VAL } from "./constants";
 
-/** localStorage key for a guest's pantry. */
+// localStorage key for a guest's pantry.
 export const GUEST_PANTRY_KEY = "chefchoice:pantry";
 
-/** Most ingredients kept in a guest pantry. */
+// Most ingredients kept in a guest pantry.
 export const MAX_GUEST_PANTRY = 300;
 
 const MAX_NAME = 100;
 const MAX_UNIT = 50;
 const MAX_NOTE = 200;
 
-/** Trimmed text cut to max, or undefined when it isn't text or is empty. */
+// Trimmed text cut to max, or undefined when it isn't text or is empty.
 function text(value: unknown, max: number): string | undefined {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim().slice(0, max);
@@ -32,7 +33,7 @@ export function cleanGuestPantry(value: unknown): Ingredient[] {
   for (const item of value) {
     const { ingredientId, name, amount, unit, note } = (item ?? {}) as Partial<Ingredient>;
     const cleanName = text(name, MAX_NAME);
-    if (!Number.isInteger(ingredientId) || ingredientId! < 1 || ingredientId! > 2_147_483_647) continue;
+    if (!Number.isInteger(ingredientId) || ingredientId! < MIN_ID_VAL || ingredientId! > MAX_ID_VAL) continue;
     if (!cleanName || seen.has(ingredientId!)) continue;
     seen.add(ingredientId!);
 
@@ -48,7 +49,7 @@ export function cleanGuestPantry(value: unknown): Ingredient[] {
   return result;
 }
 
-/** Parses the stored localStorage text, treating anything unreadable as an empty pantry. */
+// Parses the stored localStorage text, treating anything unreadable as an empty pantry.
 export function parseGuestPantry(raw: string | null): Ingredient[] {
   try {
     return cleanGuestPantry(JSON.parse(raw ?? "[]"));

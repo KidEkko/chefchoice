@@ -1,6 +1,5 @@
 // Shared Neon SQL client, for server components, route handlers and server actions.
-// server-only: importing this from a client component is a build error, so the database client
-// (and DATABASE_URL) can never end up in the browser bundle.
+// Uses server-only to ensure that clients cannot attempt to access client and expost URL
 import "server-only";
 
 import { neon } from "@neondatabase/serverless";

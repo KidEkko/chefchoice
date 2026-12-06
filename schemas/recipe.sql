@@ -12,6 +12,7 @@ CREATE TABLE recipes (
   cook_minutes integer,
   difficulty text
 );
+
 -- Partial indexes: only live recipes, already in each sort's order, so a page can read the first rows
 -- instead of sorting the whole table. Postgres reads an index backwards too, so the first one also
 -- serves "oldest first".

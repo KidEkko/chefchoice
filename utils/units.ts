@@ -7,10 +7,10 @@
  * No path-alias imports here, so the script can import this file directly.
  */
 
-/** Abbreviated units: the same for any amount ("1 tbsp", "3 tbsp") */
+// Abbreviated units: the same for any amount ("1 tbsp", "3 tbsp")
 const INVARIANT_UNITS = ["tsp", "tbsp", "g", "kg", "ml", "l", "oz", "lb", "whole"] as const;
 
-/** Word units stored singular and pluralized for amounts above 1 */
+// Word units stored singular and pluralized for amounts above 1
 const COUNT_UNITS = ["cup", "clove", "slice", "bunch", "can", "strip", "sprig", "head", "stick", "scoop", "part"] as const;
 
 export const CANONICAL_UNITS: ReadonlySet<string> = new Set<string>([...INVARIANT_UNITS, ...COUNT_UNITS]);
@@ -48,7 +48,7 @@ const UNICODE_FRACTIONS: Record<string, string> = {
   "¼": "1/4", "½": "1/2", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8", "⅜": "3/8", "⅝": "5/8", "⅞": "7/8",
 };
 
-/** Replaces unicode fractions with ASCII ones: "½" → "1/2", "1½" → "1 1/2" */
+// Replaces unicode fractions with ASCII ones: "½" → "1/2", "1½" → "1 1/2"
 export function normalizeAmount(amount: string | number | null | undefined): string {
   let a = String(amount ?? "").trim();
   for (const [glyph, ascii] of Object.entries(UNICODE_FRACTIONS)) {
@@ -57,7 +57,7 @@ export function normalizeAmount(amount: string | number | null | undefined): str
   return a.replace(/\s+/g, " ");
 }
 
-/** Numeric value of an amount like "2", "1.5", "1/2" or "1 1/2"; NaN if it isn't one */
+// Numeric value of an amount like "2", "1.5", "1/2" or "1 1/2"; NaN if it isn't one
 export function amountValue(amount: string | number | null | undefined): number {
   const a = normalizeAmount(amount);
   const mixed = a.match(/^(\d+) (\d+)\/(\d+)$/);

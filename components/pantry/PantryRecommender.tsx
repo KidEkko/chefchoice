@@ -6,11 +6,10 @@ import { RecommendedRecipeCard } from "@/components/recipe/RecommendedRecipeCard
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton"; 
 import { Ingredient, Pantry, Recipe } from "@/utils/types";
-import { usePantry } from "../providers";
+import { usePantry } from "@/components/providers";
 import { RecommendRecipes } from "@/utils/api/endpoints";
-import { IngredientPicker } from "../ingredients/IngredientPicker";
+import { IngredientPicker } from "@/components/ingredients/IngredientPicker";
 
-// Basic Status object for API query state
 type Status = "idle" | "loading" | "done" | "error";
 
 export function PantryRecommender({ ingredients }: { ingredients: Ingredient[]}) {

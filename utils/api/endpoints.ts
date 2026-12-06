@@ -1,8 +1,9 @@
 
 import { ErrorMessages } from "@/serverConfig"; 
-import { User, Recipe, Ingredient, Pantry } from "../types";
+import { User, Recipe, Pantry } from "@/utils/types";
 import { ApiResult, request } from "./"; 
 
+// Mapping of endpoint strings to object. 
 const PubRequests = Object.freeze({
   AddUser: "signup",
   LogUser: "auth",

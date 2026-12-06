@@ -3,12 +3,8 @@ import { Moon, Sun, Monitor } from "lucide-react"
 import { useTheme } from "next-themes"
 
 import { Button } from "@/components/ui/button"
-import { SidebarTrigger } from "../ui/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function Header() {
   const { theme, setTheme } = useTheme();
@@ -29,6 +25,7 @@ export function Header() {
     dark: "Dark"
   };
 
+  // Ensure that theme label is a viable theme
   const currentThemeLabel = themeLabels[theme as keyof typeof themeLabels] || "System";
 
   return (

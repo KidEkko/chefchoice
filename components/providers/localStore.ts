@@ -18,7 +18,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** The raw stored text, or null. Reading can throw when storage is blocked (some private modes). */
+// The raw stored text, or null. Reading can throw when storage is blocked (some private modes).
 export function readStored(key: string): string | null {
   try {
     return localStorage.getItem(key);
@@ -27,7 +27,7 @@ export function readStored(key: string): string | null {
   }
 }
 
-/** Stores text under key (null removes it) and tells subscribed components in this tab. */
+// Stores text under key (null removes it) and tells subscribed components in this tab.
 export function writeStored(key: string, value: string | null): void {
   try {
     if (value === null) localStorage.removeItem(key);
@@ -48,7 +48,7 @@ export function useStoredString(key: string): string | null {
 
 const noSubscribe = () => () => {};
 
-/** False on the server and during hydration, true after. Tells "nothing stored" apart from "not read yet". */
+// False on the server and during hydration, true after. Tells "nothing stored" apart from "not read yet".
 export function useHydrated(): boolean {
   return useSyncExternalStore(noSubscribe, () => true, () => false);
 }

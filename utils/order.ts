@@ -1,7 +1,5 @@
-/**
- * Returns `items` sorted to match the order of `ids` (items whose id isn't in `ids` are dropped).
- * Used after `WHERE id = ANY(...)` queries, which return rows in no guaranteed order.
- */
+// Slightly excessive ordering function. 
+// Currently only used by Recommendation endpoint, but could have applications for Meal Prepping
 export function orderByIds<T>(items: T[], ids: number[], getId: (item: T) => number | undefined): T[] {
   const byId = new Map<number, T>();
   for (const item of items) {

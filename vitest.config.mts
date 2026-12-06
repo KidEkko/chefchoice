@@ -1,9 +1,6 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 
-// Vitest only uses Vite to compile test files; the app itself is still built by Next.
-// @vitejs/plugin-react and vite-tsconfig-paths (from the Next guide) aren't needed:
-// Vite 8 compiles TSX itself and reads the tsconfig path aliases with resolve.tsconfigPaths.
 const mock = (file: string) => fileURLToPath(new URL(`./__tests__/mocks/${file}`, import.meta.url));
 
 // Next-only modules that don't work outside a Next server are swapped for small stand-ins

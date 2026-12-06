@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cleanGuestFavorites, MAX_GUEST_FAVORITES, parseGuestFavorites } from "@/utils/favorites";
 import { FAVORITE_SORT_CLAUSES, FAVORITE_SORT_OPTIONS, parseFavoriteListParams } from "@/app/favorites/params";
-import { RECIPES_PER_PAGE } from "@/app/recipes/params";
+import { RECIPES_PER_PAGE } from "@/utils/params";
 
 const now = new Date("2026-06-01T12:00:00.000Z");
 

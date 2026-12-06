@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { GetUserPantry, MergeGuestPantry } from "@/lib/actions/pantry";
 import { UpdatePantry } from "@/utils/api/endpoints";
 import type { ApiResult } from "@/utils/api/request";
@@ -18,12 +10,9 @@ import { useUser } from "./user";
 import { readStored, useStoredString, writeStored } from "./localStore";
 
 export interface PantryContextType {
-  /** The current pantry: the account's when logged in, this browser's otherwise. */
-  pantry: Pantry | undefined;
-  /** Replaces the pantry: saved to the account when logged in, to this browser otherwise. */
+  pantry: Pantry | undefined; // Current pantry. User's or browser's
   save: (ingredients: Ingredient[]) => Promise<ApiResult<Pantry>>;
-  /** True when there's no logged-in user, so the pantry lives in this browser only. */
-  isGuest: boolean;
+  isGuest: boolean; 
 }
 
 interface PantryProviderProps {
@@ -43,7 +32,7 @@ export function usePantry(): PantryContextType {
 /**
  * Pantry for everyone: logged-in users' is saved in the database, guests' in localStorage.
  * When a guest logs in or signs up, their localStorage pantry is added to the account and cleared.
- * Works the same way as FavoritesProvider (see ./favorites.tsx).
+ * Same logic as FavoritesProvider
  */
 export function PantryProvider({ children }: PantryProviderProps) {
   const { user } = useUser();
@@ -57,32 +46,34 @@ export function PantryProvider({ children }: PantryProviderProps) {
 
   const [accountPantry, setAccountPantry] = useState<Pantry | undefined>();
 
-  // Switching accounts (or logging out) drops the previous user's pantry right away, during render,
-  // so it isn't shown to whoever uses the browser next
+  // Switching accounts (or logging out) drops the previous user's pantry right away during render
   const [loadedFor, setLoadedFor] = useState(userId);
   if (loadedFor !== userId) {
     setLoadedFor(userId);
     setAccountPantry(undefined);
   }
 
-  // Load the account pantry when a user logs in (the server reads who they are from the session cookie),
-  // first adding anything they saved as a guest
+  // Load the account pantry when a user logs in (the server reads who they are from the session cookie), first adding anything they saved as a guest
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    (async () => {
+    
+    // useEffect cannot be async, so we need to define an async function within useEffect and call it
+    // this function must be async due to potential DB query 
+    async function loadPantry() {
       try {
         // Read storage directly: the effect needs what's saved now, not what the last render saw
         const pending = parseGuestPantry(readStored(GUEST_PANTRY_KEY));
-        if (pending.length && (await MergeGuestPantry(pending))) {
-          writeStored(GUEST_PANTRY_KEY, null);
-        }
-        const userPantry = await GetUserPantry();
-        if (!cancelled && userPantry) setAccountPantry(userPantry);
+      if (pending.length && (await MergeGuestPantry(pending))) writeStored(GUEST_PANTRY_KEY, null);
+      
+      const userPantry = await GetUserPantry();
+      if (!cancelled && userPantry) setAccountPantry(userPantry);
       } catch (error) {
         console.error("Failed to load pantry:", error);
       }
-    })();
+    }
+
+    loadPantry();
     return () => {
       cancelled = true;
     };
@@ -94,6 +85,7 @@ export function PantryProvider({ children }: PantryProviderProps) {
       writeStored(GUEST_PANTRY_KEY, JSON.stringify(cleaned));
       return { ok: true, data: { ingredients: cleaned } as Pantry };
     }
+
     const result = await UpdatePantry({ ingredients } as Pantry);
     if (result.ok) setAccountPantry(result.data);
     return result;

@@ -1,5 +1,5 @@
 import { GenericHandler, ChefResponse } from "@/utils/api";
-import { createSession } from "@lib/session";
+import { createSession } from "@/lib/session";
 import { ErrorMessages } from "@/serverConfig";
 import { ApiError, User } from "@/utils/types";
 import { sql } from "@/lib/db";
@@ -18,7 +18,7 @@ async function addUser(req: Request, resp: ChefResponse) {
   // Check if email is already in use (excluding deleted accounts)
   let query =
     await sql`SELECT 1 FROM users WHERE email = ${user.email} AND NOT is_deleted;`;
-  if (!!query.length) throw new ApiError(ErrorMessages.Auth.EMAIL_IN_USE, {status: 409});
+  if (!!query.length) throw new ApiError(ErrorMessages.Auth.EMAIL_IN_USE, { status: 409 });
 
   const pass = SaltyPass(user.password);
 
@@ -26,7 +26,7 @@ async function addUser(req: Request, resp: ChefResponse) {
     await sql`INSERT INTO users (username, email, password)
       VALUES (${user.username}, ${user.email}, ${pass}) RETURNING user_id`;
 
-  if (!query.length) throw new ApiError(ErrorMessages.Auth.ACCOUNT_CREATION_FAILED, {status: 500});
+  if (!query.length) throw new ApiError(ErrorMessages.Auth.ACCOUNT_CREATION_FAILED, { status: 500 });
 
   const newUser = query[0];
   const sessionUser = {

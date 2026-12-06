@@ -1,12 +1,7 @@
 import { sql } from "@/lib/db";
 
-/**
- * Shared SQL fragment for fetching recipe ingredients as JSON
- * Returns ingredients with camelCase field names to match TypeScript Ingredient type
- *
- * Usage: Include in SELECT clause when querying recipes table
- * Example: SELECT r.*, ${INGREDIENTS_SUBQUERY} FROM recipes r
- */
+// Common Subquery for fetching recipe ingredients
+// Builds JSON object of Ingredient Object for ease of use
 export const INGREDIENTS_SUBQUERY = sql`
   (SELECT json_agg(json_build_object(
       'ingredientId', i.ingredient_id,

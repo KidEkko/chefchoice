@@ -1,10 +1,3 @@
-/**
- * Pantry page: lets anyone view and edit the ingredients they keep on hand. Logged-in users' pantries
- * are saved to their account; guests' are saved in the browser (see components/providers/pantry.tsx).
- *
- * The ingredient list is fetched on the server (cached). The user's pantry itself comes from
- * the client-side PantryProvider, so this page doesn't block prerendering on cookie access.
- */
 import { Suspense } from "react";
 import { PantryEditor } from "@/components/pantry/PantryEditor";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +12,7 @@ export default function PantryPage() {
                     Keep track of what you have on hand. Pantry items are pre-selected when finding recipes.
                 </p>
             </div>
+            {/* Skeleton to render while querying for a user's pantry */}
             <Suspense fallback={<PantryEditorSkeleton />}>
                 <PantryEditorWrapper />
             </Suspense>
@@ -26,6 +20,8 @@ export default function PantryPage() {
     );
 }
 
+// Wrapper function for Pantry Editor
+// Same logic as Main Page Recommender
 async function PantryEditorWrapper() {
     const ingredients = await GetIngredients();
     return <PantryEditor ingredients={ingredients} />;

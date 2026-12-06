@@ -6,17 +6,16 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NormalString, RAISED_SURFACE } from "@/utils/constants";
+import { RAISED_SURFACE } from "@/utils/constants";
+import { toSentenceCase } from "@/utils/strings";
 import { Ingredient } from "@/utils/types";
 
 const MAX_SUGGESTIONS = 8;
 
 interface IngredientFilterProps {
-    /** Ingredients the user can pick from. */
-    ingredients: Ingredient[];
+    ingredients: Ingredient[]; // Ingredients to pick from
     selectedIds: readonly number[];
-    /** Ids in the user's pantry. Selected chips for these are filled in, matching the recipe cards. */
-    pantryIds: ReadonlySet<number>;
+    pantryIds: ReadonlySet<number>; // Ids in the user's pantry
     maxSelected: number;
     onChange: (ids: number[]) => void;
 }
@@ -26,9 +25,9 @@ interface IngredientFilterProps {
  * Fully controlled: the parent keeps the selection in the URL.
  */
 export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelected, onChange }: IngredientFilterProps) {
-    const [query, setQuery] = useState("");
-    const [open, setOpen] = useState(false);
-    const [activeIndex, setActiveIndex] = useState(0);
+    const [query, setQuery] = useState<string>("");
+    const [open, setOpen] = useState<boolean>(false);
+    const [activeIndex, setActiveIndex] = useState<number>(0);
     const listId = useId();
 
     const byId = useMemo(() => new Map(ingredients.map((ing) => [ing.ingredientId, ing])), [ingredients]);
@@ -59,6 +58,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
     };
     const remove = (id: number) => onChange(selectedIds.filter((s) => s !== id));
 
+    // Key monitoring to allow user to use keyboard for selecting ingredients from dropdown
     const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
@@ -125,7 +125,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
                                         i === active && "bg-accent text-accent-foreground",
                                     )}
                                 >
-                                    {NormalString(ing.name)}
+                                    {toSentenceCase(ing.name)}
                                     {pantryIds.has(ing.ingredientId) && (
                                         <span className="text-xs text-muted-foreground">In Pantry</span>
                                     )}
@@ -146,7 +146,7 @@ export function IngredientFilter({ ingredients, selectedIds, pantryIds, maxSelec
                             className={cn("h-6 pr-1.5 hover:opacity-80", searchedChipClass(pantryIds.has(ing.ingredientId)))}
                         >
                             <button type="button" aria-label={`Remove ${ing.name}`} onClick={() => remove(ing.ingredientId)}>
-                                {NormalString(ing.name)}
+                                {toSentenceCase(ing.name)}
                                 <X aria-hidden />
                             </button>
                         </Badge>

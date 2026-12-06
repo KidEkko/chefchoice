@@ -2,8 +2,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
- * Shown the moment a recipe link is clicked, while the recipe page loads. Next.js prefetches this
- * file for links on screen, so it appears instantly instead of the old page sitting there unchanged.
+ * Shown the moment a recipe link is clicked, while the recipe page loads.
+ * Prevents confusion about whether clicking a recipe has done something or not
  * Shaped like RecipeDisplay (title, details, image, ingredients, instructions) so the page doesn't jump.
  */
 export default function RecipeLoading() {

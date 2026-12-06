@@ -10,14 +10,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Progress } from "@/components/ui/progress";
-import { NormalString } from "@/utils/constants";
+import { PATHS } from "@/utils/constants";
+import { toSentenceCase } from "@/utils/strings";
 import { Ingredient, Recipe } from "@/utils/types";
 import { formatCost, sumCosts } from "@/utils/cost";
 import { formatQuantity } from "@/utils/units";
 
 interface RecommendedRecipeCardProps {
     recipe: Recipe;
-    /** Ids of the ingredients the user searched with. Decides have vs. need. */
     ownedIds: ReadonlySet<number>;
 }
 
@@ -33,7 +33,6 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
         return {
             have,
             need,
-            // cost is a rough per-recipe-use estimate (see utils/cost.ts), so the total is a sum of lines
             needCost: sumCosts(need),
             steps: recipe.instructions,
             totalMinutes: (recipe.prepMinutes ?? 0) + (recipe.cookMinutes ?? 0),
@@ -45,7 +44,7 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
 
     // Build URL with ingredient IDs so recipe page knows what user has
     const ingredientIds = Array.from(ownedIds).join(',');
-    const href = `/recipes/${recipe.recipeId}${ingredientIds ? `?ingredientIds=${ingredientIds}` : ''}`;
+    const href = `${PATHS.RECIPES}/${recipe.recipeId}${ingredientIds ? `?ingredientIds=${ingredientIds}` : ''}`;
 
     return (
         // The image sits beside the summary only. Details open full width underneath, so opening them
@@ -96,13 +95,13 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
                         <div className="flex flex-wrap gap-1.5">
                             {have.map((ing) => (
                                 <Badge key={ing.ingredientId} className="gap-1">
-                                    <Check aria-hidden /> {NormalString(ing.name)}
+                                    <Check aria-hidden /> {toSentenceCase(ing.name)}
                                     <span className="sr-only">(you have this)</span>
                                 </Badge>
                             ))}
                             {need.map((ing) => (
                                 <Badge key={ing.ingredientId} variant="outline" className="gap-1 border-dashed">
-                                    <Plus aria-hidden /> {NormalString(ing.name)}
+                                    <Plus aria-hidden /> {toSentenceCase(ing.name)}
                                     <span className="sr-only">(you need this)</span>
                                 </Badge>
                             ))}
@@ -133,7 +132,7 @@ export function RecommendedRecipeCard({ recipe, ownedIds }: RecommendedRecipeCar
                                         <Users className="size-4" aria-hidden /> {recipe.servings} Servings
                                     </span>
                                 )}
-                                {recipe.difficulty && <Badge variant="secondary">{NormalString(recipe.difficulty)}</Badge>}
+                                {recipe.difficulty && <Badge variant="secondary">{toSentenceCase(recipe.difficulty)}</Badge>}
                             </span>
                         </div>
 
@@ -187,7 +186,7 @@ const TONES: Record<IngredientListProps["tone"], { icon: LucideIcon; panel: stri
     need: { icon: ShoppingBasket, panel: "border-dashed border-foreground/25", heading: "text-foreground" },
 };
 
-/** One titled panel of ingredients. Items flow into two columns on wider screens to use the width. */
+// One titled panel of ingredients. Items flow into two columns on wider screens to use the width.
 function IngredientList({ tone, title, items, emptyText, showCost }: IngredientListProps) {
     const { icon: Icon, panel, heading } = TONES[tone];
     const headingId = `${tone}-${title.replace(/\s+/g, "-").toLowerCase()}`;
@@ -204,7 +203,7 @@ function IngredientList({ tone, title, items, emptyText, showCost }: IngredientL
                 <ul className="grid gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
                     {items.map((ing) => (
                         <li key={ing.ingredientId} className="flex gap-2">
-                            <span>{NormalString(ing.name)}</span>
+                            <span>{toSentenceCase(ing.name)}</span>
                             <span className="ml-auto text-right text-muted-foreground">
                                 {formatAmount(ing)}
                                 {showCost && formatCost(ing.cost) ? ` · ${formatCost(ing.cost)}` : ""}

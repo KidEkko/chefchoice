@@ -12,10 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { RecipePagination } from "@/components/recipe/RecipePagination";
 import { Recipe } from "@/utils/types";
-import { RAISED_SURFACE } from "@/utils/constants";
-import { FAVORITE_SORT_LABELS, type FavoriteSortOption } from "./params";
-
-const CURRENT_PAGE = "/favorites"
+import { PATHS, RAISED_SURFACE } from "@/utils/constants";
+import { FAVORITE_SORT_LABELS, FAVORITED_SORT, type FavoriteSortOption } from "./params";
+import { PAGE_PARAM, SORT_PARAM } from "@/utils/params";
 
 interface FavoritesDisplayProps {
     recipes: Recipe[];
@@ -39,22 +38,22 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
     // When a user updates their sorting, this will rerender the page with the new query string
     const updateSort = (sort: string) => {
         const params = new URLSearchParams(searchParams.toString());
-        if (sort === "favorited") params.delete("sort");
-        else params.set("sort", sort);
+        if (sort === FAVORITED_SORT) params.delete(SORT_PARAM);
+        else params.set(SORT_PARAM, sort);
 
-        params.delete("page");
+        params.delete(PAGE_PARAM);
         const qs = params.toString();
-        startTransition(() => router.push(qs ? `${CURRENT_PAGE}?${qs}` : CURRENT_PAGE));
+        startTransition(() => router.push(qs ? `${PATHS.FAVORITES}?${qs}` : PATHS.FAVORITES));
     };
 
     // Users can have any number of favorites, so we need a way to determine what page they're on
     const buildPageUrl = (page: number) => {
         const params = new URLSearchParams(searchParams.toString());
-        if (page === 1) params.delete("page"); // Page 1 doesn't need a query parameter
-        else params.set("page", page.toString());
+        if (page === 1) params.delete(PAGE_PARAM); // Page 1 doesn't need a query parameter
+        else params.set(PAGE_PARAM, page.toString());
         
         const qs = params.toString();
-        return qs ? `${CURRENT_PAGE}?${qs}` : CURRENT_PAGE;
+        return qs ? `${PATHS.FAVORITES}?${qs}` : PATHS.FAVORITES;
     };
 
     return (
@@ -93,9 +92,9 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                     <AlertDescription>
                         <p>
                             Your favorites are saved in this browser only.{" "}
-                            <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
+                            <Link href={PATHS.SIGNUP} className="font-medium text-primary underline-offset-4 hover:underline">Create an Account</Link>
                             {" "} or {" "}
-                            <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
+                            <Link href={PATHS.LOGIN} className="font-medium text-primary underline-offset-4 hover:underline">Log In</Link>
                             {" "} to keep them on any device. They&apos;ll be added to your account automatically.
                         </p>
                     </AlertDescription>
@@ -116,7 +115,7 @@ export function FavoritesDisplay({ recipes, currentPage, totalPages, totalRecipe
                             <p className="text-sm text-muted-foreground">Tap the heart on any recipe to save it here.</p>
                         </div>
                         <Button variant="outline" asChild>
-                            <Link href="/recipes">Browse Recipes</Link>
+                            <Link href={PATHS.RECIPES}>Browse Recipes</Link>
                         </Button>
                     </div>
                 ) : (

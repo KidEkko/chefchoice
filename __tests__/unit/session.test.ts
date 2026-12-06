@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import { SignJWT } from "jose";
 import { decrypt, encrypt, createSession, verifySession, deleteSession } from "@/lib/session";
-import { cookieJar } from "../mocks/next-headers";
+import { cookieJar } from "@/__tests__/mocks/next-headers";
 import { CookieString } from "@/utils/constants";
 
 const user = { id: 7, username: "tester", email: "tester@example.com" };

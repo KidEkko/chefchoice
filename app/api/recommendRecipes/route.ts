@@ -69,7 +69,7 @@ async function recommendRecipes(req: Request, resp: ChefResponse) {
       WHERE NOT r.is_deleted AND r.recipe_id = ANY(${recipeIds}::int[])
     `) as RecipeRow[];
 
-  // ANY(...) returns rows in no particular order, so restore the ranking from the first query
+  // ANY returns rows in no particular order, so restore the ranking from the first query
   resp.setData(RowsToRecipes(orderByIds(recipes, recipeIds, (r) => r.recipe_id)))
   return;
 }
@@ -82,8 +82,8 @@ interface RecommendationRow {
 }
 
 /**
- * The 10 newest recipes, shown when the user clicks "Let's find something good" with nothing selected.
- * recipe_id breaks ties, since many recipes share a created_on date.
+ * The 10 newest recipes, used when the user just asks for recommendations with 0 pantry ingredients
+ * recipe_id breaks ties, since many recipes currently share a created_on date.
  */
 async function getDefaultRecipes() {
   const recipes = (await sql`
@@ -100,4 +100,3 @@ async function getDefaultRecipes() {
 
   return RowsToRecipes(recipes);
 }
-

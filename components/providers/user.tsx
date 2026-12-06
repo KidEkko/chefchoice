@@ -1,22 +1,14 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { User } from "@/utils/types"
-import { Paths } from "@/serverConfig";
+import { PATHS } from "@/utils/constants";
 import { LogOut } from "@/lib/actions/user";
 
 // Pages that show the logged-in user's own data. Logging out on one of these goes home rather than
 // leaving the page to switch to its logged-out view underneath them.
-const LOGOUT_TO_HOME_PATHS = [Paths.PROFILE, Paths.PANTRY, Paths.FAVORITES];
-
+const LOGOUT_TO_HOME_PATHS = [PATHS.PROFILE, PATHS.PANTRY, PATHS.FAVORITES];
 
 export interface UserContextType {
   user: User | undefined;
@@ -25,7 +17,7 @@ export interface UserContextType {
 }
 
 interface UserProviderProps {
-  initialUser: User | undefined
+  initialUser: User | undefined;
   children?: ReactNode;
 }
 
@@ -50,12 +42,12 @@ export function UserProvider({ initialUser, children }: UserProviderProps) {
     try {
       await LogOut();
     } catch (error) {
-      // Still clear the user here; the old cookie would log them back in on the next refresh
       console.error("Failed to end the session:", error);
     }
+
     setUser(undefined);
     if (LOGOUT_TO_HOME_PATHS.some((p) => path.startsWith(p))) {
-      router.push(Paths.HOME);
+      router.push(PATHS.HOME);
     } else {
       // Re-render server components (e.g. a logged-in favorites page) without the session
       router.refresh();

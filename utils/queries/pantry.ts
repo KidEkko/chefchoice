@@ -1,7 +1,7 @@
 import { sql } from "@/lib/db";
 import { Ingredient } from "@/utils/types";
 
-/** One array per pantry_to_ingredients column, for unnest. */
+// One array per pantry_to_ingredients column, for unnest.
 function toColumns(ingredients: Ingredient[]) {
   return {
     ids: ingredients.map((ing) => ing.ingredientId),

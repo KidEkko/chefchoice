@@ -14,7 +14,7 @@ interface RecipePaginationProps {
     buildPageUrl: (page: number) => string;
 }
 
-/** Which page numbers to show: all of them up to 5 pages, otherwise a window around the current page. */
+// Which page numbers to show: all of them up to 5 pages, otherwise a window around the current page.
 function getPageRange(currentPage: number, totalPages: number): number[] {
     const maxVisible = 5;
     if (totalPages <= maxVisible) return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -23,7 +23,7 @@ function getPageRange(currentPage: number, totalPages: number): number[] {
     return [currentPage - 1, currentPage, currentPage + 1];
 }
 
-/** Page links for the recipes and favorites grids. Renders nothing when everything fits on one page. */
+// Page links for the recipes and favorites grids. Renders nothing when everything fits on one page.
 export function RecipePagination({ currentPage, totalPages, buildPageUrl }: RecipePaginationProps) {
     if (totalPages <= 1) return null;
     const pageRange = getPageRange(currentPage, totalPages);

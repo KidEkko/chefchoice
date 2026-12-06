@@ -8,7 +8,8 @@ import { cn } from "cn";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { NormalString } from "@/utils/constants";
+import { PATHS } from "@/utils/constants";
+import { toSentenceCase } from "@/utils/strings";
 import { Recipe, Ingredient } from "@/utils/types";
 import { usePantry } from "@/components/providers";
 import { searchedChipClass } from "@/components/ingredients/IngredientFilter";
@@ -16,8 +17,7 @@ import { FavoriteButton } from "./FavoriteButton";
 
 interface RecipeCardProps {
     recipe: Recipe;
-    /** Ingredient ids from the /recipes ingredient filter. These chips are shown first, in amber. */
-    searchedIds?: ReadonlySet<number>;
+    searchedIds?: ReadonlySet<number>; // Ids from ingredient filter in /recipes. Searched Ids are shown first
 }
 
 const NO_SEARCH: ReadonlySet<number> = new Set();
@@ -55,7 +55,7 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
 
     // Build URL with ingredient IDs from pantry
     const ingredientIds = Array.from(pantryIngredientIds).join(',');
-    const href = `/recipes/${recipe.recipeId}${ingredientIds ? `?ingredientIds=${ingredientIds}` : ''}`;
+    const href = `${PATHS.RECIPES}/${recipe.recipeId}${ingredientIds ? `?ingredientIds=${ingredientIds}` : ''}`;
 
     // The whole card is clickable through a link laid over it, rather than wrapping the card in <a>:
     // the heart is a button, and buttons can't go inside links. z-[1] puts the link above the image
@@ -104,12 +104,11 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
                                 )}
                                 {recipe.difficulty && (
                                     <Badge variant="secondary" className="text-xs">
-                                        {NormalString(recipe.difficulty)}
+                                        {toSentenceCase(recipe.difficulty)}
                                     </Badge>
                                 )}
                             </div>
                         </div>
-                        {/* Above the card link, so clicking the heart doesn't open the recipe */}
                         <FavoriteButton recipeId={recipe.recipeId} recipeName={recipe.name} className="relative z-10 -mr-2 -mt-1" />
                     </div>
 
@@ -144,12 +143,12 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
                                 className={cn("text-xs", searchedChipClass(pantryIngredientIds.has(ing.ingredientId)))}
                             >
                                 <Search aria-hidden />
-                                {NormalString(ing.name)}
+                                {toSentenceCase(ing.name)}
                             </Badge>
                         ))}
                         {have.slice(0, 4).map((ing) => (
                             <Badge key={ing.ingredientId} variant="default" className="text-xs">
-                                {NormalString(ing.name)}
+                                {toSentenceCase(ing.name)}
                             </Badge>
                         ))}
                         {have.length > 4 && (
@@ -159,7 +158,7 @@ export function RecipeCard({ recipe, searchedIds = NO_SEARCH }: RecipeCardProps)
                         )}
                         {need.slice(0, 3).map((ing) => (
                             <Badge key={ing.ingredientId} variant="outline" className="text-xs border-dashed">
-                                {NormalString(ing.name)}
+                                {toSentenceCase(ing.name)}
                             </Badge>
                         ))}
                         {need.length > 3 && (

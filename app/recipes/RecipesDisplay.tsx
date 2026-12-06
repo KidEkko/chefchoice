@@ -4,19 +4,12 @@ import { useCallback, useMemo, useOptimistic, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Filter } from "lucide-react";
 import { cn } from "cn";
-import { MAX_FILTER_INGREDIENTS, MAX_SEARCH_LENGTH, SORT_LABELS, type DifficultyFilter } from "./params";
+import { INGREDIENT_PARAM, MAX_FILTER_INGREDIENTS, MAX_SEARCH_LENGTH, type DifficultyFilter } from "./params";
+import { PAGE_PARAM, SORT_LABELS, SORT_PARAM } from "@/utils/params";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuLabel,
-    DropdownMenuRadioGroup,
-    DropdownMenuRadioItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Ingredient, Recipe } from "@/utils/types";
-import { RAISED_SURFACE } from "@/utils/constants";
+import { PATHS, RAISED_SURFACE } from "@/utils/constants";
 import { RecipeCard } from "@/components/recipe/RecipeCard";
 import { IngredientFilter } from "@/components/ingredients/IngredientFilter";
 import { RecipeNameSearch } from "@/components/recipe/RecipeNameSearch";
@@ -30,15 +23,10 @@ interface RecipesDisplayProps {
     totalRecipes: number;
     currentSort: string;
     currentDifficulty: string;
-    /** Ingredients offered in the filter's search box. */
-    filterIngredients: Ingredient[];
-    /** Ingredient ids the current results were filtered by (from ?ing=). */
-    selectedIngredientIds: number[];
-    /** Recipe name search the results were made with (from ?q=). */
-    currentSearch: string;
+    filterIngredients: Ingredient[]; // Current filtered ingredients
+    selectedIngredientIds: number[]; // Ingredient ids the current results were filtered by (from ?ing=).
+    currentSearch: string; // Recipe name search the results were made with (from ?q=). 
 }
-
-
 
 const DIFFICULTY_LABELS: Record<DifficultyFilter, string> = {
     all: "All Difficulties",
@@ -55,7 +43,10 @@ export function RecipesDisplay({
     const { pantry } = usePantry();
 
     // Navigating inside a transition keeps isPending true until the new results arrive, so the grid can dim
+    // Transition is used literally. While transitioning to a new page (i.e. through a search param update), we can let the rest of the code know we're updating the state
+    // In this page, we use this variable to dim the grid through opacity-60
     const [isPending, startTransition] = useTransition();
+
     // The chips update on click; the results (and card highlights) follow when the server responds
     const [chipIds, setChipIds] = useOptimistic(selectedIngredientIds);
 
@@ -63,17 +54,18 @@ export function RecipesDisplay({
         () => new Set((pantry?.ingredients ?? []).map((ing) => ing.ingredientId)),
         [pantry],
     );
+
     // Card highlights follow the ids the results were actually filtered by, not the optimistic chips
     const searchedIds = useMemo(() => new Set(selectedIngredientIds), [selectedIngredientIds]);
 
     // `during` runs inside the same transition, so an optimistic update lasts until the navigation finishes
     const navigate = (params: URLSearchParams, { scroll = true, during }: { scroll?: boolean; during?: () => void } = {}) => {
         // Reset to page 1 when changing filters
-        params.delete("page");
+        params.delete(PAGE_PARAM);
         const query = params.toString();
         startTransition(() => {
             during?.();
-            router.push(query ? `/recipes?${query}` : "/recipes", { scroll });
+            router.push(query ? `${PATHS.RECIPES}?${query}` : PATHS.RECIPES, { scroll });
         });
     };
 
@@ -89,8 +81,8 @@ export function RecipesDisplay({
 
     const updateIngredients = (ids: number[]) => {
         const params = new URLSearchParams(searchParams.toString());
-        if (ids.length) params.set("ing", ids.join(","));
-        else params.delete("ing");
+        if (ids.length) params.set(INGREDIENT_PARAM, ids.join(","));
+        else params.delete(INGREDIENT_PARAM);
         // The filter sits above the results, so stay put rather than jumping to the top on every pick
         navigate(params, { scroll: false, during: () => setChipIds(ids) });
     };
@@ -100,20 +92,21 @@ export function RecipesDisplay({
         const params = new URLSearchParams(searchParams.toString());
         if (query) params.set("q", query);
         else params.delete("q");
-        params.delete("page");
+        
+        params.delete(PAGE_PARAM);
         const qs = params.toString();
         // replace, not push: the back button should skip over each step of typing a search
-        startTransition(() => router.replace(qs ? `/recipes?${qs}` : "/recipes", { scroll: false }));
+        startTransition(() => router.replace(qs ? `${PATHS.RECIPES}?${qs}` : PATHS.RECIPES, { scroll: false }));
     }, [router, searchParams]);
 
     const buildPageUrl = (page: number) => {
         const params = new URLSearchParams(searchParams.toString());
         if (page === 1) {
-            params.delete("page");
+            params.delete(PAGE_PARAM);
         } else {
-            params.set("page", page.toString());
+            params.set(PAGE_PARAM, page.toString());
         }
-        return `/recipes?${params.toString()}`;
+        return `${PATHS.RECIPES}?${params.toString()}`;
     };
 
 
@@ -141,7 +134,7 @@ export function RecipesDisplay({
                         <DropdownMenuLabel>Sort By</DropdownMenuLabel>
                         <DropdownMenuRadioGroup
                             value={currentSort}
-                            onValueChange={(value) => updateFilter("sort", value)}
+                            onValueChange={(value) => updateFilter(SORT_PARAM, value)}
                         >
                             {Object.entries(SORT_LABELS).map(([value, label]) => (
                                 <DropdownMenuRadioItem key={value} value={value}>

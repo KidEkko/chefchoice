@@ -13,7 +13,6 @@ export interface UserAuthRow {
   email: string,
 }
 
-// Leaves out the password hash: the result goes into the session token, which is signed but not encrypted
 export function UserAuthRowToUser(row: UserAuthRow): User {
   return {
     id: row.user_id,

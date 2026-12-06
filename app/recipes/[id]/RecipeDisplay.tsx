@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { NormalString } from "@/utils/constants";
+import { PATHS } from "@/utils/constants";
+import { toSentenceCase } from "@/utils/strings";
 import { Recipe, Ingredient } from "@/utils/types";
 import { usePantry } from "@/components/providers";
 import { FavoriteButton } from "@/components/recipe/FavoriteButton";
@@ -39,7 +40,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
         return ids;
     }, [userIngredientIds, pantry]);
 
-    // Local state for checkbox toggles (doesn't persist to database)
+    // Local state for checkbox toggles
     const [localHasIngredient, setLocalHasIngredient] = useState<Record<number, boolean>>(() => {
         const initial: Record<number, boolean> = {};
         recipe.ingredients.forEach(ing => {
@@ -60,9 +61,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
             total += cost;
 
             const hasIt = ing.ingredientId ? localHasIngredient[ing.ingredientId] : false;
-            if (!hasIt) {
-                adjusted += cost;
-            }
+            if (!hasIt) adjusted += cost;
         });
 
         return {
@@ -86,7 +85,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
     return (
         <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
             <Button variant="ghost" size="sm" asChild className="-ml-2 -mb-3 self-start text-muted-foreground">
-                <Link href="/recipes">
+                <Link href={PATHS.RECIPES}>
                     <ArrowLeft aria-hidden />
                     Back to Recipes
                 </Link>
@@ -110,7 +109,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                             <Users className="size-4" aria-hidden /> {recipe.servings} Servings
                         </span>
                     )}
-                    {recipe.difficulty && <Badge variant="secondary">{NormalString(recipe.difficulty)}</Badge>}
+                    {recipe.difficulty && <Badge variant="secondary">{toSentenceCase(recipe.difficulty)}</Badge>}
                 </div>
             </div>
 
@@ -179,7 +178,7 @@ export function RecipeDisplay({ recipe, userIngredientIds }: RecipeDisplayProps)
                                         )}
                                         <span className="min-w-0 flex-1 text-left">
                                             <span className={`block font-medium ${hasIt ? "line-through" : ""}`}>
-                                                {NormalString(ing.name)}
+                                                {toSentenceCase(ing.name)}
                                             </span>
                                             {(amount || ing.note) && (
                                                 <span className="block text-xs text-muted-foreground">

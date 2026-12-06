@@ -15,8 +15,9 @@ import {
 import { Apple, Heart, HomeIcon, LucideIcon, NotebookPen, User } from "lucide-react"
 import Link from "next/link"
 import { NavUser } from "./NavUser" 
-import { useUser } from "../providers"
+import { useUser } from "@/components/providers"
 import { usePathname } from "next/navigation"
+import { PATHS } from "@/utils/constants";
 
 interface SideBarItem {
     title: string, 
@@ -35,22 +36,22 @@ const data: SideBarItem[] = [
         tabs: [
             {
               title: "Home",
-              path: "/",
+              path: PATHS.HOME,
               icon: HomeIcon,
             },
             {
               title: "Your Pantry",
-              path: "/pantry",
+              path: PATHS.PANTRY,
               icon: Apple,
             },
             {
               title: "Recipes",
-              path: "/recipes",
+              path: PATHS.RECIPES,
               icon: NotebookPen,
             },
             {
               title: "Favorites",
-              path: "/favorites",
+              path: PATHS.FAVORITES,
               icon: Heart,
             },
         ],
@@ -63,34 +64,35 @@ const userTabs: SideBarItem[] = [
     tabs: [
       {
         title: "Profile",
-        path: "/profile",
+        path: PATHS.PROFILE,
         icon: User
       }
     ]
   }
 ]
 
-/** Home is only active on "/" exactly; other tabs are active for their path and anything below it */
+// Home is only active on "/" exactly; other tabs are active for their path and anything below it
 function isTabActive(tabPath: string, currentPath: string): boolean {
-  if (tabPath === "/") return currentPath === "/";
+  if (tabPath === PATHS.HOME) return currentPath === PATHS.HOME;
   return currentPath === tabPath || currentPath.startsWith(`${tabPath}/`);
 }
 
 export function AppSidebar() {
   const path = usePathname();
   const { user } = useUser();
-  // The Account group (Profile) only makes sense with an account, so it's shown once someone logs in
+
+  // Only show account group when a user is logged in
   const tabs = user ? [...data, ...userTabs] : data;
 
   return (
     <Sidebar side="left" variant="sidebar" collapsible="icon">
       <SidebarHeader className="items-center">
-        {/* Full logo when the sidebar is open, just the hat symbol when collapsed */}
+        {/* Full logo when the sidebar is open, just the hat symbol when collapsed. Utilize adjustable CSS for shifting visibility */}
         <img src="/chef-choice-logo.png" alt="Chef Choice" className="h-28 w-auto group-data-[collapsible=icon]:hidden" />
         <img src="/chef-choice-icon.png" alt="Chef Choice" className="hidden h-8 w-auto group-data-[collapsible=icon]:block" />
       </SidebarHeader>
       <SidebarContent>
-        {/* We create a SidebarGroup for each parent. */}
+        {/* Create a SidebarGroup for each parent. */}
         {tabs.map((item) => (
           <SidebarGroup key={item.title}>
             <SidebarGroupLabel>{item.title}</SidebarGroupLabel>

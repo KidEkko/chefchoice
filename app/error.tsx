@@ -9,6 +9,7 @@ import { useEffect, useTransition } from "react";
 import Link from "next/link";
 import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PATHS } from "@/utils/constants";
 
 interface ErrorPageProps {
     error: Error & { digest?: string }; // Shape of errors in Server Components
@@ -35,10 +36,10 @@ export default function ErrorPage({ error, retry }: ErrorPageProps) {
                     {retrying ? "Trying Again..." : "Try Again"}
                 </Button>
                 <Button asChild variant="outline">
-                    <Link href="/">Go Home</Link>
+                    <Link href={PATHS.HOME}>Go Home</Link>
                 </Button>
                 <Button asChild variant="outline">
-                    <Link href="/recipes">Browse Recipes</Link>
+                    <Link href={PATHS.RECIPES}>Browse Recipes</Link>
                 </Button>
             </div>
             {/* 

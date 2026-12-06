@@ -1,62 +1,24 @@
+export const MIN_ID_VAL = 1;
+export const MAX_ID_VAL = 2_147_483_647;
+
+// Define Cookie strings in one place.
+// Currently only uses user token, but allows for scaling
 export const CookieString = Object.freeze({
   UserToken: "user_token",
-  Settings: "settings",
 });
 
-export const Paths = Object.freeze({
+// Define Path strings for use throughout the codebase
+// Allows for non-magic string route pushing 
+export const PATHS = Object.freeze({
   HOME: "/",
+  RECIPES: "/recipes",
+  PANTRY: "/pantry",
+  FAVORITES: "/favorites",
+  LOGIN: "/login",
+  SIGNUP: "/signup",
   PROFILE: "/profile",
   NOT_FOUND: "/404",
 });
 
-export const PublicRoutes: readonly string[] = [Paths.HOME, Paths.NOT_FOUND];
-
-export interface Tab {
-  id: number;
-  path: string;
-  title: string;
-  icon: string;
-}
-
-export const DefaultPaths: Tab[] = [
-  {
-    id: 0,
-    path: Paths.HOME,
-    title: "Home",
-    icon: "home",
-  },
-  {
-    id: 1,
-    path: Paths.PROFILE,
-    title: "Me",
-    icon: "me",
-  },
-];
-
-export const monthStrings: readonly string[] = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-export function NormalString(s: string): string {
-  s = s.trim();
-  if (s.length === 0) return s;
-  return `${s[0].toUpperCase()}${s.slice(1).toLocaleLowerCase()}`;
-}
-
-/**
- * Classes for search boxes and filter buttons that sit on the page background: a card-colored fill,
- * a firmer border and a small shadow so they stand out. Plain Tailwind classes (not a custom utility)
- * so cn() can replace the Input/Button defaults they conflict with.
- */
+// Classes for search boxes and filter buttons that sit on the page background
 export const RAISED_SURFACE = "border-foreground/20 bg-card shadow-sm dark:border-foreground/20 dark:bg-card";

@@ -1,6 +1,8 @@
 // Guest favorites: what's kept in localStorage before a user has an account. Shared by the client
 // store and the server actions, which both clean the list since localStorage can hold anything.
 
+import { MAX_ID_VAL, MIN_ID_VAL } from "./constants";
+
 // localStorage key for a guest's favorites. 
 export const GUEST_FAVORITES_KEY = "chefchoice:favorites";
 
@@ -34,7 +36,7 @@ export function cleanGuestFavorites(value: unknown, now = new Date()): GuestFavo
     const id = current?.id;
     const time = Date.parse(current?.at);
 
-    if (!Number.isInteger(id) || id < 1 || id > 2_147_483_647 || seen.has(id) || Number.isNaN(time)) continue;
+    if (!Number.isInteger(id) || id < MIN_ID_VAL || id > MAX_ID_VAL || seen.has(id) || Number.isNaN(time)) continue;
     
     seen.add(id);
     result.push({ id, at: new Date(Math.min(time, now.getTime())).toISOString() });

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetSql, sqlMatching, whenSql } from "../mocks/sql";
+import { resetSql, sqlMatching, whenSql } from "@/__tests__/mocks/sql";
 import { jsonRequest, sessionMock } from "./helpers";
 import { POST as login } from "@/app/api/auth/route";
 import { POST as signup } from "@/app/api/signup/route";

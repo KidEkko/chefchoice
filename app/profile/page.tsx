@@ -1,10 +1,13 @@
 import { verifySession } from "@/lib/session";
-import { Paths } from "@/serverConfig";
+import { PATHS } from "@/utils/constants";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "./ProfileForm";
 import { Suspense } from "react";
 
 export default function ProfilePage() {
+  // Page is entirely dependent on having a user, and is intended to show a user's information
+  // We don't retain this information outside of a profile page or other relevant page for security reasons
+  // So the skeleton will be there until all information is loaded
   return (
     <Suspense fallback={<ProfileSkeleton />}>
       <ProfileContent />
@@ -14,7 +17,7 @@ export default function ProfilePage() {
 
 async function ProfileContent() {
   const session = await verifySession();
-  if (!session) redirect(Paths.HOME);
+  if (!session) redirect(PATHS.HOME); // No user session means we send them to the home page.
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
@@ -25,6 +28,7 @@ async function ProfileContent() {
         </p>
       </div>
 
+      {/* Profile Form uses client functions like useState. verifySession requires a server component, so render the form once the server queries have been made */}
       <ProfileForm user={session} />
     </main>
   );

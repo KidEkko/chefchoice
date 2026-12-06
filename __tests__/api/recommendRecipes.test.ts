@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetSql, sqlMatching, whenSql } from "../mocks/sql";
+import { resetSql, sqlMatching, whenSql } from "@/__tests__/mocks/sql";
 import { jsonRequest } from "./helpers";
 import { POST as recommend } from "@/app/api/recommendRecipes/route";
 

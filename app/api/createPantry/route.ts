@@ -13,19 +13,19 @@ export async function POST(req: Request) {
 /**
  * Saves the logged-in user's pantry. Same as updatePantry, except that at least one valid
  * ingredient is required. Calling it again replaces the pantry rather than adding duplicates.
+ * Ideally, the two endpoints would be combined.
  */
 async function createPantry(req: Request, resp: ChefResponse) {
     const session = await verifySession();
     if (!session)
-        throw new ApiError(ErrorMessages.Auth.INVALID_SESSION, {status: 401})
+        throw new ApiError(ErrorMessages.Auth.INVALID_SESSION, { status: 401 })
 
     const pantry = await req.json() as Pantry;
 
     // Pantry items are picked from the existing ingredient list, so only known ids are accepted
-    // (never inserts new ingredients)
     const ingredients = await WithExistingIngredientIds(pantry.ingredients ?? []);
     if (!ingredients.length) {
-        throw new ApiError(ErrorMessages.Pantry.CREATE_FAILED, {status: 400});
+        throw new ApiError(ErrorMessages.Pantry.CREATE_FAILED, { status: 400 });
     }
 
     const pantryId = await ReplacePantryIngredients(session.id, ingredients);

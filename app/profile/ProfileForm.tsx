@@ -10,22 +10,28 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { User } from "@/utils/types";
 import { updateUserProfile, updateUserPassword } from "@/lib/actions";
+import { ErrorMessages } from "@/serverConfig";
 
 interface ProfileFormProps {
   user: User;
 }
 
+const PASSWORD_FORM_ID = "password-form";
+
 export function ProfileForm({ user }: ProfileFormProps) {
   const router = useRouter();
+  // Basic profile update state vars
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
+  // Password update state vars
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [passwordSuccess, setPasswordSuccess] = useState(false);
 
   async function handleSubmit(formData: FormData) {
+    // Update state variables. Start loading, terminate error message, and remove success now that we're doing something new
     setLoading(true);
     setError(null);
     setSuccess(false);
@@ -35,18 +41,19 @@ export function ProfileForm({ user }: ProfileFormProps) {
 
       if (result.success) {
         setSuccess(true);
-        router.refresh();
+        router.refresh(); // Refresh page will show the new state of the user's profile across the page (Sidebar)
       } else {
-        setError(result.error || "Failed to update profile");
+        setError(result.error || ErrorMessages.User.UPDATE_FAILED);
       }
     } catch (err) {
-      setError("An unexpected error occurred");
+      setError(ErrorMessages.User.UNEXPECTED_ERROR);
     } finally {
-      setLoading(false);
+      setLoading(false); // Always stop loading
     }
   }
 
   async function handlePasswordSubmit(formData: FormData) {
+    // Same logic as handleSubmit
     setPasswordLoading(true);
     setPasswordError(null);
     setPasswordSuccess(false);
@@ -57,14 +64,15 @@ export function ProfileForm({ user }: ProfileFormProps) {
       if (result.success) {
         setPasswordSuccess(true);
         // Clear form
-        (document.getElementById('password-form') as HTMLFormElement)?.reset();
+        const passwordForm = document.getElementById(PASSWORD_FORM_ID) as HTMLFormElement;
+        passwordForm.reset();
       } else {
-        setPasswordError(result.error || "Failed to update password");
+        setPasswordError(result.error || ErrorMessages.User.PASSWORD_UPDATE_FAILED);
       }
     } catch (err) {
-      setPasswordError("An unexpected error occurred");
+      setPasswordError(ErrorMessages.User.UNEXPECTED_ERROR);
     } finally {
-      setPasswordLoading(false);
+      setPasswordLoading(false); // Always stop loading
     }
   }
 
@@ -147,7 +155,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form id="password-form" action={handlePasswordSubmit} className="space-y-4">
+        <form id={PASSWORD_FORM_ID} action={handlePasswordSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="currentPasswordForChange">Current Password</Label>
             <Input

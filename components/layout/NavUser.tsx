@@ -2,13 +2,9 @@
 
 import {
   Apple,
-  BadgeCheck,
-  Bell,
-  ChevronsUpDown,
-  CreditCard,
+  ChevronsUpDown, 
   LogIn,
-  LogOut,
-  Sparkles,
+  LogOut, 
   User,
 } from "lucide-react"
 
@@ -28,11 +24,12 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { useUser } from "../providers"
-import { Button } from "../ui/button"
-import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip"
+import { useUser } from "@/components/providers"
+import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { PATHS } from "@/utils/constants";
 
 
 export function NavUser() {
@@ -42,7 +39,7 @@ export function NavUser() {
 
   // Hide login button on login/signup pages when user is not logged in
   if (!user) {
-    if (path === "/login" || path === "/signup") {
+    if (path === PATHS.LOGIN || path === PATHS.SIGNUP) {
       return null;
     }
 
@@ -52,7 +49,7 @@ export function NavUser() {
       <Tooltip>
         <TooltipTrigger asChild>
           <Button asChild className="w-full group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0">
-            <Link href="/login" aria-label="Log In">
+            <Link href={PATHS.LOGIN} aria-label="Log In">
               <LogIn />
               <span className="group-data-[collapsible=icon]:hidden">Log In</span>
             </Link>
@@ -88,7 +85,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup> 
               <DropdownMenuItem asChild>
-                <Link className="cursor-pointer" href="/profile">
+                <Link className="cursor-pointer" href={PATHS.PROFILE}>
                   <User />
                   Profile
                 </Link>
@@ -97,7 +94,7 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
-                <Link className="cursor-pointer" href="/pantry">
+                <Link className="cursor-pointer" href={PATHS.PANTRY}>
                   <Apple />
                   My Pantry
                 </Link>
@@ -117,10 +114,6 @@ export function NavUser() {
   )
 }
 
-/**
- * The user's initial in a badge, then their username and email. Users can't upload a picture,
- * so there's no image: the old one always failed and fell back to a hard-coded "AN".
- */
 export function UserAvatarDisplay() { 
   const { user } = useUser();
 

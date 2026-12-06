@@ -30,7 +30,7 @@ function Probe() {
   );
 }
 
-/** Clicks save with these ingredients and returns what save resolved to */
+// Clicks save with these ingredients and returns what save resolved to
 async function saveVia(ingredients: Ingredient[]) {
   saving.next = ingredients;
   await userEvent.click(screen.getByText("save"));

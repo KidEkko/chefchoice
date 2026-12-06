@@ -1,4 +1,5 @@
 -- Table is not currently used
+-- Devised early in development and left for potential later addition
 CREATE TABLE meal_prep (
   row_id serial primary key,
   user_id integer references users,

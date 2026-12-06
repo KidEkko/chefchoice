@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetSql, sqlMatching, whenSql } from "../mocks/sql";
+import { resetSql, sqlMatching, whenSql } from "@/__tests__/mocks/sql";
 import { WithCanonicalIngredients, WithExistingIngredientIds } from "@/utils/queries/ingredient";
 import type { Ingredient } from "@/utils/types";
 
