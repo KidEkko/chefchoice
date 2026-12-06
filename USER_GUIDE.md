@@ -9,9 +9,6 @@ technical knowledge needed.
 **You'll need:** a web browser (Chrome, Firefox, Safari or Edge) and an email address to create an
 account. The email isn't verified, so any address you can remember works.
 
-> The screenshots were taken before the most recent updates, so a few small details (like search
-> boxes and heart buttons) may look slightly different on the live site.
-
 ---
 
 ## Contents
@@ -65,7 +62,7 @@ You can use everything except the Profile page without an account: your pantry a
 saved in your browser. An account keeps them safe and available on any device you log in from.
 
 1. Click **Log In** at the bottom of the sidebar.
-2. Below the login form, click **Sign up**.
+2. Below the login form, click **Sign Up**.
 3. Fill in:
    - **Username:** at least 4 characters, letters and numbers only.
    - **Email:** any email address.
@@ -134,8 +131,8 @@ able to make.
 
 1. Go to **Home**.
 2. Look at the **What's in Your Kitchen?** box:
-   - If you're logged in and have a pantry, your pantry ingredients are listed first under
-     **Your Pantry** and are **already checked**.
+   - If you've saved a pantry (with or without an account), your pantry ingredients are listed
+     first under **Your Pantry** and are **already checked**.
    - Click any ingredient to check or uncheck it. Use the search box to find one quickly.
    - **Deselect Pantry** unchecks your pantry ingredients. The button then changes to
      **Select Pantry**, which checks them all again.
@@ -148,8 +145,9 @@ Click it to see the 10 **Newest Recipes** instead of matches.
 ![Recipe recommendations](docs/screenshots/home-recommendations.png)
 
 **What you should see:** a list titled **Recommended Recipes**, sorted by best match. Each one shows
-how many of its ingredients you have, which ones you'd still need, and a rough cost. Use
-**Show Details** and **Show Steps** to expand a suggestion, and click its name to open the full
+how many of its ingredients you have and which ones you'd still need. Click **Show Details** to see
+amounts, a rough cost of what you'd need to buy, cooking time, servings and difficulty, then
+**Show Steps** for the instructions. Click the recipe's name or **View Recipe** to open the full
 recipe.
 
 ---
@@ -162,9 +160,9 @@ The **Recipes** page shows every recipe, 12 per page.
 
 ### Recipe cards
 
-Each card shows the recipe's picture, name, author, servings and difficulty. If you have
-a pantry, a bar shows how many of the ingredients you have (for example "3/9"). Below that,
-ingredients are shown as small tags:
+Each card shows the recipe's picture, name, author, cooking time, servings and difficulty. A bar
+shows how many of the ingredients are in your pantry (for example "3/9"). Below that, ingredients
+are shown as small tags:
 
 - **Solid green tags:** ingredients in your pantry.
 - **Dashed outline tags:** ingredients you'd need to get.
@@ -185,7 +183,8 @@ Want to use up something specific? Type into **Filter by Ingredient…**:
 2. Click a suggestion, or use the arrow keys and press **Enter**. Ingredients in your pantry are marked
    "In Pantry".
 3. It's added as a tag above the recipes. Add more the same way (up to 10).
-4. Click a tag to remove it, or click **Clear All**.
+4. Click a tag to remove it, or press **Backspace** in the empty box to remove the last one. With two
+   or more tags, **Clear All** removes them all.
 
 **What you should see:** only recipes that use at least one of your chosen ingredients. Recipes that
 use **more** of them come first, so recipes using all of them are at the top.
@@ -223,7 +222,7 @@ When you open a recipe, a gray placeholder version of the page appears straight 
 
 - **Back to Recipes** at the top returns to the recipe list.
 - The **heart** next to the recipe name saves it as a favorite.
-- Below the name: author, servings and difficulty, then a photo.
+- Below the name: author, cooking time, servings and difficulty, then a photo.
 
 ### Ingredients and cost
 
@@ -271,10 +270,10 @@ automatically**, and from then on they're available on any device you log in fro
 Click your name at the bottom of the sidebar, then **Profile**.
 
 **Account Information:** change your username or email. Enter your current password in the box
-provided to confirm, then save. You'll see "Profile updated successfully!"
+provided to confirm, then save. You'll see "Profile Updated Successfully!"
 
 **Change Password:** enter your current password, then your new password twice (at least 8
-characters). You'll see "Password updated successfully!" and the form clears.
+characters). You'll see "Password Updated Successfully!" and the form clears.
 
 If your current password is wrong, or the new email is already used by another account, a message
 explains the problem and nothing is changed.
@@ -322,7 +321,7 @@ you go.
   a recipe uses, so treat them as a ballpark figure.
 - **Recipes and photos** come from TheMealDB, a free public recipe collection.
 - **Two people can have the same username.** Each account is identified by its email address.
-- **The pantry is only saved when you click Save pantry.** Leaving the page first discards changes.
+- **The pantry is only saved when you click Save Pantry.** Leaving the page first discards changes.
 - **Logged out but expected to be logged in?** Sessions last a week, after which you'll need to log in
   again.
 - **A page didn't update?** Refreshing the browser always shows the latest saved information.

@@ -11,7 +11,7 @@ Chef Choice is a recipe recommender. Tell it which ingredients you have on hand 
 ## Features
 
 - **Recipe recommendations.** Select ingredients and get the 10 best-matching recipes, ranked by the share of each recipe's ingredients you have, then by how few you're missing. Each result shows what you have and what you still need.
-- **Pantry.** Save the ingredients you keep at home. They appear at the top of the home page picker so you don't re-select them every time.
+- **Pantry.** Save the ingredients you keep at home. They appear at the top of the home page picker, already selected, so you don't re-select them every time. Without an account, the pantry is saved in the browser and moves into your account when you sign up or log in.
 - **Recipe browser.** All recipes with images, paging, sorting (newest, oldest, A–Z, most or fewest ingredients), a difficulty filter and search by name. Each card shows how many of the ingredients are in your pantry.
 - **Ingredient filter.** Search for ingredients on the recipe browser to see recipes that use any of them, with recipes using the most of them listed first. Searched ingredients are highlighted on each card, filled in when they're also in your pantry.
 - **Favorites.** Heart any recipe from its card or its page, then find it on the Favorites page (sortable, newest favorite first by default). Without an account, favorites are saved in the browser and move into your account when you sign up or log in.
@@ -24,10 +24,10 @@ Chef Choice is a recipe recommender. Tell it which ingredients you have on hand 
 <table>
   <tr>
     <td><img src="docs/screenshots/home.png" alt="Home page ingredient picker with the user's pantry pre-listed"></td>
-    <td><img src="docs/screenshots/recipes.png" alt="Recipe browser with images and pantry match bars"></td>
+    <td><img src="docs/screenshots/recipes.png" alt="Recipe browser with name search, ingredient filter, favorites and pantry match bars"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/recipe-detail.png" alt="Recipe page with ingredient checklist and instructions"></td>
+    <td><img src="docs/screenshots/recipe-detail.png" alt="Recipe page with ingredient checklist and cost estimate"></td>
     <td><img src="docs/screenshots/pantry.png" alt="Pantry editor"></td>
   </tr>
   <tr>
@@ -49,7 +49,7 @@ Chef Choice is a recipe recommender. Tell it which ingredients you have on hand 
 
 ## Running it locally
 
-You need **Node 22.19 or newer** and a **Neon** Postgres database. The app talks to Neon over HTTP, so a plain local Postgres won't connect.
+You need **Node 22.22 or newer** and a **Neon** Postgres database. The app talks to Neon over HTTP, so a plain local Postgres won't connect.
 
 ### 1. Install
 
@@ -106,9 +106,9 @@ npm run build && npm run start   # production build
 | `npm run test:db` | SQL tests against a real database |
 | `npm run test:all` | Everything |
 
-`npm test` and `npm run test:run` need no database: SQL is mocked and the Next.js server modules are stubbed (see `__tests__/mocks/`). They cover password hashing, session tokens, error handling, signup validation, the recipe list parameters, the API routes, and the recipe card, pantry picker and login/signup forms.
+`npm test` and `npm run test:run` need no database: SQL is mocked and the Next.js server modules are stubbed (see `__tests__/mocks/`). They cover password hashing, session tokens, error handling, signup validation, the recipe and favorites list parameters, guest pantry and favorites storage, the API routes, and the main components (recipe cards, pantry picker and editor, ingredient filter, name search, the user, pantry and favorites providers, and the login/signup forms).
 
-`npm run test:db` runs the real queries: ingredient alias resolution, recipe paging, sorting and filtering, recommendation ranking, and a sign up → log in → pantry flow. It needs `DATABASE_URL_TEST` pointing at a **separate copy** of the database with the seed data loaded. In Neon, the easiest way is a branch of your main database. The tests refuse to run if `DATABASE_URL_TEST` matches `DATABASE_URL`, and they delete the rows they create (all prefixed `zz_test_`).
+`npm run test:db` runs the real queries: ingredient alias resolution, recipe paging, sorting and filtering, recommendation ranking, favorites (including merging a guest's favorites into an account), and a sign up → log in → pantry flow. It needs `DATABASE_URL_TEST` pointing at a **separate copy** of the database with the seed data loaded. In Neon, the easiest way is a branch of your main database. The tests refuse to run if `DATABASE_URL_TEST` matches `DATABASE_URL`, and they delete the rows they create (all prefixed `zz_test_`).
 
 ## Project structure
 
@@ -116,20 +116,21 @@ npm run build && npm run start   # production build
 app/                 Pages (App Router) and API route handlers
   api/               JSON endpoints: auth, signup, pantry, recommendations, recipes
   recipes/           Recipe browser and recipe pages
+  favorites/         Favorites page (account or browser-saved)
   pantry/  profile/  login/  signup/
 components/          React components
   ui/                shadcn/ui primitives
-  providers/         User and pantry context
+  providers/         User, pantry and favorites context
 lib/                 Server-only code
   db.ts              Shared Neon SQL client
   passwords.ts       Password hashing and checks
   session.ts         JWT session cookie handling
-  actions/           Server actions: pantry, profile, user
+  actions/           Server actions: favorites, pantry, profile, user
 utils/
-  queries/           Shared SQL (ingredients, recipes, pantry)
+  queries/           Shared SQL (ingredients, recipes, pantry, favorites)
   types/             Types and database row converters
   api/               Client fetch helpers and the route handler wrapper
-proxy.ts             Redirects logged-out users away from protected pages
+proxy.ts             Redirects logged-out users away from the profile page
 schemas/             Table definitions and seed data
 __tests__/           Vitest suites (unit, api, components, db)
 ```
@@ -141,6 +142,7 @@ The tables are defined in `schemas/`:
 - `users`, `pantries`, `pantry_to_ingredients`: accounts and saved pantries
 - `recipes`, `recipe_to_ingredients`, `ingredients`: recipe data
 - `ingredient_aliases`: alternate names that resolve to a canonical ingredient
+- `favorites`: recipes each user has hearted
 
 `rating.sql` and `mealprep.sql` describe planned features and aren't currently used by the app.
 
