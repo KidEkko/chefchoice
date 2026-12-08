@@ -21,7 +21,8 @@ export async function GetFavoriteIds(): Promise<number[]> {
  */
 export async function SetFavorite(recipeId: number, favorite: boolean): Promise<boolean> {
   const session = await verifySession();
-  if (!session || !(recipeId >= MIN_ID_VAL && recipeId <= MAX_ID_VAL)) return false;
+  // Whole numbers only: 1.5 or "1" would otherwise reach Postgres and throw on the int cast
+  if (!session || !Number.isInteger(recipeId) || !(recipeId >= MIN_ID_VAL && recipeId <= MAX_ID_VAL)) return false;
 
   if (favorite) {
     // Only live recipes can be favorited; a missing or deleted id inserts nothing
